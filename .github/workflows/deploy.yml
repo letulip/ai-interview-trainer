@@ -4,9 +4,12 @@ name: Test, build and deploy to GitHub Pages
 # и сборка – разные джобы: если упала только публикация, «Re-run failed jobs» перезапускает одну её.
 # Сквозные тесты собирают свою копию для Pages и смотрят её через vite preview (playwright.config.ts).
 # Источник Pages в настройках репозитория – «GitHub Actions».
+# На pull request идут только проверки: сборка для Pages и публикация – с main (push или ручной запуск).
 
 on:
   push:
+    branches: [main]
+  pull_request:
     branches: [main]
   workflow_dispatch:
 
@@ -42,6 +45,7 @@ jobs:
           retention-days: 7
 
   build:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -61,6 +65,7 @@ jobs:
           path: dist
 
   deploy:
+    if: github.event_name != 'pull_request'
     needs: [test, build]
     runs-on: ubuntu-latest
     permissions:

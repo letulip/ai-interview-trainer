@@ -38,7 +38,7 @@ async function reload() {
 </script>
 
 <template>
-  <div class="app" :class="{ session }">
+  <div class="app" :class="{ session }" :data-unsaved="status.unsaved ? 'true' : 'false'">
     <div v-if="updatedElsewhere" class="banner update" role="alert" data-testid="updated-elsewhere">
       <div class="banner-inner">
         <span>Приложение обновлено в другом окне – перезагрузите эту вкладку.</span>
