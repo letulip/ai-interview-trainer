@@ -43,6 +43,8 @@ export const status = reactive({
   /** Прогресс записан более новой версией: он не перезаписывается, пока приложение не обновят. */
   locked: '',
   saveError: '',
+  /** Есть изменения прогресса, которых ещё нет в хранилище (запись идёт или ждёт повтора). */
+  unsaved: false,
   personalNote: '',
   /** Разовое сообщение после запуска (прогресс был в старом или испорченном виде). */
   notice: '',
@@ -88,9 +90,13 @@ export async function initApp(): Promise<void> {
       change: (doc: ProgressDoc) => (progress.value = doc),
       saved: (rev: number) => {
         status.saveError = '';
+        status.unsaved = sync?.dirty ?? false;
         post({ kind: 'progress', rev });
       },
-      error: (message: string) => (status.saveError = message),
+      error: (message: string) => {
+        status.saveError = message;
+        status.unsaved = true;
+      },
       locked: (message: string) => (status.locked = message),
     };
     let loaded: { backedUp: boolean };
@@ -176,6 +182,7 @@ async function reloadPersonal(): Promise<void> {
 /** Изменить прогресс: операция над документом. Экран меняется сразу, запись – следом. */
 export function update(op: ProgressOp): ProgressDoc {
   progress.value = sync ? sync.apply(op) : op(progress.value);
+  status.unsaved = sync?.dirty ?? false;
   return progress.value;
 }
 

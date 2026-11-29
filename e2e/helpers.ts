@@ -43,7 +43,16 @@ export async function learnFirstConcept(page: Page, grade: 'no' | 'forgot' | 'ye
   await expect(page.getByTestId('card-back')).toBeVisible();
   await page.getByTestId(`grade-${grade}`).click();
   await expect(page.getByTestId('learn-check')).toHaveCount(0);
+  await waitForSaved(page);
   return term;
+}
+
+/**
+ * Дождаться, пока изменения прогресса лягут в IndexedDB. Экран меняется сразу, запись идёт следом:
+ * перезагрузка в ту же миллисекунду обрывает транзакцию (так падал тест 7 в CI).
+ */
+export async function waitForSaved(page: Page): Promise<void> {
+  await expect(page.locator('.app')).toHaveAttribute('data-unsaved', 'false');
 }
 
 /** id вопроса дня с экрана «Сегодня». */
