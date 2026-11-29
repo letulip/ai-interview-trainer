@@ -1,0 +1,79 @@
+{
+  "module": "platform",
+  "questions": [
+    {
+      "id": "au55.q17",
+      "module": "platform",
+      "source": {
+        "id": "au55",
+        "ref": "Q17"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 35,
+      "question": "Design an LLM gateway that every team routes through, providing governance, central logging and audit, evaluation, and protection against prompt injection.",
+      "questionRu": "Спроектируй LLM-шлюз, через который ходят все команды: управление доступом, общий журнал и аудит, оценка качества и защита от prompt injection.",
+      "employerType": "product",
+      "employer": "Culture Amp",
+      "role": "Senior ML Engineer",
+      "year": 2026,
+      "hub": "melbourne",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q24",
+      "module": "platform",
+      "source": {
+        "id": "au55",
+        "ref": "Q24"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 20,
+      "question": "How would you manage the full lifecycle of LLM applications on Databricks – experiments, evaluation, deployment and monitoring – with the infrastructure defined in Terraform?",
+      "questionRu": "Как вести полный жизненный цикл LLM-приложений на Databricks – эксперименты, оценку, развёртывание и мониторинг – с инфраструктурой, описанной в Terraform?",
+      "employerType": "enterprise",
+      "employer": "Suncorp",
+      "role": "Platform Engineer",
+      "year": 2026,
+      "hub": "brisbane",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q28",
+      "module": "platform",
+      "source": {
+        "id": "au55",
+        "ref": "Q28"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 35,
+      "question": "Design a production AI platform for an energy company covering model hosting, inference, orchestration and agent services, with resilience, security, observability and responsible-AI compliance.",
+      "questionRu": "Спроектируй промышленную ИИ-платформу для энергетической компании: хостинг моделей, инференс, оркестрация и агентные сервисы – с отказоустойчивостью, безопасностью, наблюдаемостью и соответствием требованиям ответственного ИИ.",
+      "employerType": "enterprise",
+      "employer": "Energy company (contract)",
+      "role": "Senior AI Platform Developer",
+      "year": 2026,
+      "hub": "perth",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q53",
+      "module": "platform",
+      "source": {
+        "id": "au55",
+        "ref": "Q53"
+      },
+      "evidence": "posting",
+      "kind": "concept",
+      "minutes": 10,
+      "question": "What do you instrument in an LLM application, and how? Walk through tracing a single request.",
+      "questionRu": "Что и как ты инструментируешь в LLM-приложении? Покажи на примере трассировку одного запроса.",
+      "employerType": "any",
+      "employer": "Core question (every hub)",
+      "hub": "core",
+      "status": "stub"
+    }
+  ]
+}

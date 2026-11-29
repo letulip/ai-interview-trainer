@@ -1,0 +1,47 @@
+{
+  "module": "llm",
+  "questions": [
+    {
+      "id": "own.llm-first-token",
+      "module": "llm",
+      "source": {
+        "id": "own"
+      },
+      "evidence": "own",
+      "kind": "concept",
+      "minutes": 5,
+      "question": "What happens between sending a prompt and receiving the first token of the answer?",
+      "questionRu": "Что происходит между отправкой промпта и появлением первого токена ответа?",
+      "employerType": "any",
+      "status": "stub"
+    },
+    {
+      "id": "own.llm-nondeterminism",
+      "module": "llm",
+      "source": {
+        "id": "own"
+      },
+      "evidence": "own",
+      "kind": "concept",
+      "minutes": 5,
+      "question": "The same prompt gives different answers on different runs. Why, and how do you make a pipeline reproducible enough to test?",
+      "questionRu": "Один и тот же промпт даёт разные ответы от запуска к запуску. Почему и как сделать конвейер достаточно воспроизводимым для тестов?",
+      "employerType": "any",
+      "status": "stub"
+    },
+    {
+      "id": "own.llm-hallucination",
+      "module": "llm",
+      "source": {
+        "id": "own"
+      },
+      "evidence": "own",
+      "kind": "concept",
+      "minutes": 5,
+      "question": "Why do language models state false things with confidence, and what does that mean for the system you design around them?",
+      "questionRu": "Почему языковые модели уверенно говорят неправду и что из этого следует для системы, которую ты строишь вокруг них?",
+      "employerType": "any",
+      "status": "stub"
+    }
+  ]
+}

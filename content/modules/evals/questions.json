@@ -1,0 +1,974 @@
+{
+  "module": "evals",
+  "questions": [
+    {
+      "id": "au55.q03",
+      "module": "evals",
+      "source": {
+        "id": "au55",
+        "ref": "Q03"
+      },
+      "evidence": "reported",
+      "kind": "concept",
+      "minutes": 5,
+      "question": "How would you evaluate a system built on an LLM – before release and once it is live?",
+      "questionRu": "Как оценивать систему на LLM – до релиза и после, на живом трафике?",
+      "employerType": "product",
+      "employer": "Atlassian",
+      "role": "Senior ML Engineer",
+      "year": 2025,
+      "hub": "sydney",
+      "clarify": [
+        "What does the system do, and what does a wrong answer cost the user or the business?",
+        "Do we have real usage logs or user questions to build a test set from?",
+        "Who can label answers as right or wrong: domain experts, support staff, or nobody yet?",
+        "How much traffic does it get, so that live experiments are realistic?"
+      ],
+      "outline": [
+        {
+          "beat": "Frame",
+          "say": "Evaluation follows the task. I start from what the system does and what a wrong answer costs, and turn that into measurable criteria that we agree before testing."
+        },
+        {
+          "beat": "Offline test set",
+          "say": "Before release I collect real questions from logs or a pilot, label them and group them by use case. That becomes the golden set, next to an adversarial set and a regression set of known failures."
+        },
+        {
+          "beat": "Score each stage",
+          "say": "If the system retrieves, I score retrieval separately from generation: recall at k for retrieval, faithfulness and answer relevance for the answer."
+        },
+        {
+          "beat": "Graders",
+          "say": "Code checks come first: format, citations, numbers. LLM judges handle the rest, and I trust a judge only after it agrees with human labels on the same cases."
+        },
+        {
+          "beat": "Release gate",
+          "say": "The suite runs in CI on every change, compares the candidate with the current baseline per slice, and allows for run-to-run variance before it blocks a release."
+        },
+        {
+          "beat": "Live traffic",
+          "say": "After launch I judge a sample of production traces, watch user signals as a hint rather than a verdict, and run A/B tests with guardrail metrics such as latency and escalation rate."
+        },
+        {
+          "beat": "Close the loop",
+          "say": "Failures from production go back into the test sets, so the offline evals keep up with real use."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Starts from the task and the cost of a wrong answer, with criteria agreed up front"
+        },
+        {
+          "id": "b",
+          "text": "A labelled test set drawn from real usage, with results broken down by use case"
+        },
+        {
+          "id": "c",
+          "text": "Separate metrics for retrieval and for the generated answer, if there is retrieval"
+        },
+        {
+          "id": "d",
+          "text": "Deterministic checks before LLM judges"
+        },
+        {
+          "id": "e",
+          "text": "Evidence that an LLM judge matches human grading before anyone relies on it"
+        },
+        {
+          "id": "f",
+          "text": "A release gate in CI that compares with a baseline"
+        },
+        {
+          "id": "g",
+          "text": "Live quality checks on a sample of production traces"
+        },
+        {
+          "id": "h",
+          "text": "A/B tests or a staged rollout with guardrail metrics"
+        },
+        {
+          "id": "i",
+          "text": "Live failures turned into new test cases"
+        }
+      ],
+      "commonMisses": [
+        "Naming a tool or a public leaderboard instead of a method tied to the task.",
+        "Stopping at offline evals and saying nothing about live traffic.",
+        "Trusting a thumbs-up rate or an LLM judge without checking either against careful human labels."
+      ],
+      "followUps": [
+        "Your judge and your users disagree. Which do you believe, and what do you do next?",
+        "How big does the test set need to be to see a two-point change?",
+        "A change affects only one per cent of queries. How do you evaluate it?",
+        "What would make you roll back a release that passed every offline test?"
+      ],
+      "ru": "Вопрос записан со слов кандидата в продуктовой компании. Спрашивают не названия инструментов, а цикл целиком: от критериев до живого трафика и обратно. Сильный ответ делится на две половины. До релиза – набор из реальных запросов по срезам, раздельная оценка поиска и генерации, проверки кодом до судей, судья только после сверки с людьми, гейт в CI против базовой линии. После релиза – выборочное судейство живых трасс, A/B-тесты с защитными метриками и возврат провалов в набор. Сыплются на том, что ограничиваются офлайн-оценкой или верят высокому проценту «лайков».",
+      "concepts": [
+        "evals.golden-set",
+        "evals.slices",
+        "evals.recall-at-k",
+        "evals.faithfulness",
+        "evals.deterministic-checks",
+        "evals.judge-calibration",
+        "evals.ci-gate",
+        "evals.online-sampling",
+        "evals.ab-testing",
+        "evals.feedback-loop"
+      ],
+      "refs": [
+        {
+          "title": "Claude Platform Docs. Define success criteria and build evaluations",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI API Docs. Evaluation best practices",
+          "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Es et al. (2023). RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+          "url": "https://arxiv.org/abs/2309.15217",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Zheng et al. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+          "url": "https://arxiv.org/abs/2306.05685",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Kohavi, Tang, Xu (2020). Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing",
+          "url": "https://www.cambridge.org/core/books/trustworthy-online-controlled-experiments/D97B26382EB0EB2DC2019A7A7B518F59",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "au55.q23",
+      "module": "evals",
+      "source": {
+        "id": "au55",
+        "ref": "Q23"
+      },
+      "evidence": "posting",
+      "kind": "concept",
+      "minutes": 10,
+      "question": "How would you test an LLM feature inside a government transactional service before it is released?",
+      "questionRu": "Как тестировать функцию на LLM в государственном транзакционном сервисе перед выпуском?",
+      "employerType": "government",
+      "employer": "Queensland Government",
+      "role": "Senior AI Test Engineer",
+      "year": 2026,
+      "hub": "brisbane",
+      "clarify": [
+        "What does the feature do in the transaction: explain, draft, classify, or shape a decision about the person?",
+        "Who uses it – members of the public, staff, or both – and in which languages?",
+        "What happens when it is wrong: a confused applicant, a wrong payment, a refused service?",
+        "Which acceptance criteria and policies already apply, and who signs off the release?",
+        "What test data may we use, given the personal information in real transactions?"
+      ],
+      "outline": [
+        {
+          "beat": "Risk first",
+          "say": "I place the feature in the transaction and name the harm if it is wrong. A feature that explains a form is tested differently from one that shapes a decision about a person."
+        },
+        {
+          "beat": "Acceptance criteria",
+          "say": "With the business owner I agree pass or fail criteria before testing: which metrics, which slices, which errors are never acceptable, and how many cases we need to show them."
+        },
+        {
+          "beat": "Deterministic layer",
+          "say": "Ordinary tests around the model: input validation, output schema, required fields, links to the right forms, and the fallback path when the model is slow or unavailable."
+        },
+        {
+          "beat": "Functional evals",
+          "say": "A golden set of realistic cases, scored by code where possible and by judges that I have checked against human labels."
+        },
+        {
+          "beat": "Robustness",
+          "say": "Metamorphic tests: the same case reworded, with typos or with extra detail, should get the same answer. Adversarial tests cover prompt injection and requests outside the service."
+        },
+        {
+          "beat": "Fairness",
+          "say": "Results broken down by group, and paired cases that differ only in name, age or language, to show that the feature treats people alike."
+        },
+        {
+          "beat": "Performance",
+          "say": "Load tests with realistic traffic, checking p95 latency, time to first token and error rates against agreed limits, and behaviour when the provider throttles."
+        },
+        {
+          "beat": "Release decision",
+          "say": "I report each criterion with sample sizes and confidence intervals. The release goes ahead only if the agreed thresholds hold on every critical slice."
+        },
+        {
+          "beat": "After release",
+          "say": "After launch, complaints, incidents and sampled reviews become new test cases, so the suites follow what real users do."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Places the feature in the transaction and names the harm if it is wrong"
+        },
+        {
+          "id": "b",
+          "text": "Acceptance criteria agreed with the business before testing, not after"
+        },
+        {
+          "id": "c",
+          "text": "Deterministic tests around the model, including a fallback when it fails"
+        },
+        {
+          "id": "d",
+          "text": "Functional evals on realistic cases, with judges validated against human labels"
+        },
+        {
+          "id": "e",
+          "text": "Metamorphic or consistency tests for rewording and noise"
+        },
+        {
+          "id": "f",
+          "text": "Adversarial tests such as prompt injection and out-of-scope requests"
+        },
+        {
+          "id": "g",
+          "text": "Fairness checks across groups, including paired cases"
+        },
+        {
+          "id": "h",
+          "text": "Load and latency testing against agreed limits"
+        },
+        {
+          "id": "i",
+          "text": "Statistical reporting: enough cases and confidence intervals"
+        },
+        {
+          "id": "j",
+          "text": "New test cases added from production issues after launch"
+        }
+      ],
+      "commonMisses": [
+        "Testing a few happy paths by hand, as if the feature were ordinary deterministic code.",
+        "Leaving out fairness checks in a service that any resident may depend on.",
+        "Setting the pass mark after seeing the results."
+      ],
+      "followUps": [
+        "The model gives different answers to the same case on different runs. Is that a defect?",
+        "You cannot use real citizen data for testing. Where do your test cases come from?",
+        "One language group scores five points lower. Do you block the release?",
+        "Who should sign off the release, and what evidence do you hand them?"
+      ],
+      "ru": "Вопрос выведен из вакансии тест-инженера по ИИ в правительстве штата. Проверяют, умеешь ли ты перенести привычное тестирование на недетерминированную систему: слои тестов, а не ручной прогон пары сценариев. Сильный ответ начинается с цены ошибки для жителя и с критериев приёмки, согласованных заранее, затем идёт по слоям: детерминированные тесты вокруг модели, функциональная оценка с проверенными судьями, метаморфные и состязательные тесты, справедливость по группам, нагрузка, статистика. Конкретные правила Квинсленда здесь не разбираются: если спросят, честно сказать, что сверился бы с политиками ведомства, и показать, куда в план встанет каждое требование.",
+      "concepts": [
+        "evals.acceptance-thresholds",
+        "evals.deterministic-checks",
+        "evals.golden-set",
+        "evals.judge-calibration",
+        "evals.metamorphic-testing",
+        "evals.adversarial-set",
+        "evals.fairness-testing",
+        "evals.load-testing",
+        "evals.confidence-intervals",
+        "evals.feedback-loop"
+      ],
+      "refs": [
+        {
+          "title": "Claude Platform Docs. Define success criteria and build evaluations",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/define-success",
+          "accessed": "2026-11-29",
+          "note": "Opens the same page as the develop-tests address."
+        },
+        {
+          "title": "Ribeiro et al. (2020). Beyond Accuracy: Behavioral Testing of NLP Models with CheckList",
+          "url": "https://aclanthology.org/2020.acl-main.442/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Chen, Cheung, Yiu (1998). Metamorphic Testing: A New Approach for Generating Next Test Cases",
+          "url": "https://arxiv.org/abs/2002.12543",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM01:2025 Prompt Injection",
+          "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Fairlearn documentation. Assessment",
+          "url": "https://fairlearn.org/main/user_guide/assessment/index.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Grafana k6 documentation. Thresholds",
+          "url": "https://grafana.com/docs/k6/latest/using-k6/thresholds/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Miller (2024). Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations",
+          "url": "https://arxiv.org/abs/2411.00640",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "au55.q29",
+      "module": "evals",
+      "source": {
+        "id": "au55",
+        "ref": "Q29"
+      },
+      "evidence": "posting",
+      "kind": "concept",
+      "minutes": 10,
+      "question": "How do you evaluate an LLM agent, benchmark it, and then make it better?",
+      "questionRu": "Как оценить LLM-агента, построить для него бенчмарк и затем улучшить?",
+      "employerType": "product",
+      "employer": "Micromine",
+      "role": "Machine Learning Engineer",
+      "year": 2026,
+      "hub": "perth",
+      "clarify": [
+        "What does the agent do, and which of its actions change real data or cost money?",
+        "Can we run it in a sandbox where the end state can be checked and reset?",
+        "What matters most here: success rate, reliability across repeats, latency or cost per task?",
+        "Is there a log of real requests or failures to build tasks from?"
+      ],
+      "outline": [
+        {
+          "beat": "Frame",
+          "say": "An agent is judged on three things: did it reach the right end state, how did it get there, and what did it cost. Because it is non-deterministic, every task runs several times."
+        },
+        {
+          "beat": "Tasks",
+          "say": "I build tasks from real use and real failures, each with a verifiable end state and a reference solution, so I know the task is solvable and the grader works."
+        },
+        {
+          "beat": "Outcome",
+          "say": "The main score checks the final state in a sandbox with code: the record created, the tests passing, the refund actually issued."
+        },
+        {
+          "beat": "Trajectory and cost",
+          "say": "Then the path: required and forbidden tool calls, argument checks, number of steps, tokens and cost per task. I avoid demanding one exact sequence, because that punishes valid alternatives."
+        },
+        {
+          "beat": "Repeats",
+          "say": "Each task runs several times. I report the success rate per run and the rate at which all k runs succeed, with confidence intervals."
+        },
+        {
+          "beat": "Benchmark",
+          "say": "That gives a benchmark with slices by task type, plus a frozen hold-out set that I never tune against."
+        },
+        {
+          "beat": "Improve",
+          "say": "To improve, I read the failed transcripts, cluster the failures and fix the cluster with the best ratio of impact to cost first, often a tool description, a prompt or a missing guard, before adding metrics or a bigger model."
+        },
+        {
+          "beat": "Close the loop",
+          "say": "Each fix gets a regression case, and new production failures become new tasks."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Scores the outcome by checking the end state, not the agent's own claims"
+        },
+        {
+          "id": "b",
+          "text": "Evaluates the trajectory: tool calls, arguments and steps"
+        },
+        {
+          "id": "c",
+          "text": "Tracks cost and latency per task"
+        },
+        {
+          "id": "d",
+          "text": "Repeated runs per task and a reliability measure such as pass^k"
+        },
+        {
+          "id": "e",
+          "text": "Benchmark tasks taken from real use, each with a success check that code can run"
+        },
+        {
+          "id": "f",
+          "text": "Reads and clusters failures before adding new metrics"
+        },
+        {
+          "id": "g",
+          "text": "Fixes the cluster with the best ratio of impact to cost first"
+        },
+        {
+          "id": "h",
+          "text": "Keeps a frozen hold-out set to avoid overfitting the benchmark"
+        },
+        {
+          "id": "i",
+          "text": "Turns fixed failures into regression tests"
+        }
+      ],
+      "commonMisses": [
+        "Grading only the final message, so a confident agent that did nothing still passes.",
+        "Running each task once and treating one lucky run as success.",
+        "Reaching for a bigger model or more agents before reading the failures."
+      ],
+      "followUps": [
+        "Success per run is 80 per cent, but all eight runs succeed on only 30 per cent of tasks. What does that tell you?",
+        "How do you evaluate an agent whose actions cannot be undone, such as sending an email?",
+        "When is it fair to fail an agent for taking an unusual but valid path?",
+        "How do you know your improvements are not just overfitting the benchmark?"
+      ],
+      "ru": "Вопрос выведен из вакансии ML-инженера. Проверяют, понимаешь ли ты, что агента нельзя оценивать по последнему сообщению. Сильный ответ называет три оси – результат, путь, стоимость – и повторные прогоны из-за недетерминированности, с мерой надёжности вроде pass^k. Затем бенчмарк из реальных задач с проверяемым итогом и замороженный отложенный набор. Улучшение начинается с чтения провалов и группировки ошибок, а не с новых метрик или модели побольше. Сыплются на одном прогоне на задачу и на оценке по словам агента, а не по состоянию системы.",
+      "concepts": [
+        "evals.outcome-eval",
+        "evals.trajectory-eval",
+        "evals.eval-variance",
+        "evals.failure-clustering",
+        "evals.holdout-set",
+        "evals.regression-set",
+        "agents.trajectory-testing",
+        "agents.step-and-cost-budgets"
+      ],
+      "refs": [
+        {
+          "title": "Yao et al. (2024). τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
+          "url": "https://arxiv.org/abs/2406.12045",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Jimenez et al. (2023). SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+          "url": "https://arxiv.org/abs/2310.06770",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Google Cloud documentation. Evaluate Gen AI agents",
+          "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-agents",
+          "accessed": "2026-11-29",
+          "note": "The feature is marked Preview on the page as of November 2026."
+        },
+        {
+          "title": "Wu et al. (2019). Errudite: Scalable, Reproducible, and Testable Error Analysis",
+          "url": "https://aclanthology.org/P19-1073/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Dwork et al. (2015). Generalization in Adaptive Data Analysis and Holdout Reuse",
+          "url": "https://arxiv.org/abs/1506.02629",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "au55.q42",
+      "module": "evals",
+      "source": {
+        "id": "au55",
+        "ref": "Q42"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 20,
+      "question": "Write a test, evaluation, verification and validation (TEVV) plan for an LLM decision-support tool used by Defence analysts.",
+      "questionRu": "Составь план тестирования, оценки, верификации и валидации (TEVV) для инструмента поддержки решений на LLM, которым пользуются аналитики Минобороны.",
+      "employerType": "government",
+      "employer": "Defence",
+      "role": "AI Governance, Assurance and TEVV Specialist (NV1)",
+      "year": 2026,
+      "hub": "canberra",
+      "clarify": [
+        "Which decisions does the tool support, and what is the harm if an analyst acts on a wrong output?",
+        "Who are the analysts, how much time pressure are they under, and who stays accountable for the decision?",
+        "What classification does the data carry, and which Defence assurance policies and approvals apply?",
+        "Where will it run, and can the test environment mirror that, including any isolated networks?",
+        "Who will act as independent assessors and as the red team?"
+      ],
+      "outline": [
+        {
+          "beat": "Context and hazards",
+          "say": "I start from the context of use: the decisions supported, the analysts, the data and its classification. Then a hazard analysis: what can go wrong, how badly, and for whom. The depth of the plan follows from those hazards."
+        },
+        {
+          "beat": "Acceptance criteria",
+          "say": "With the capability owner I agree acceptance criteria before any testing: metrics, thresholds, critical slices and the errors that must never occur. Each criterion maps to a test, a data set and an owner."
+        },
+        {
+          "beat": "Verification",
+          "say": "Verification shows the system meets its specified requirements: unit and integration tests, deterministic checks on outputs, retrieval and grounding metrics, robustness tests on reworded and noisy inputs, and a held-out set that represents real tasks."
+        },
+        {
+          "beat": "Validation",
+          "say": "Validation shows it is fit for its intended use: trials with real analysts on realistic tasks, in conditions like deployment, comparing their decisions with and without the tool."
+        },
+        {
+          "beat": "Automation bias",
+          "say": "In those trials I seed some wrong outputs and measure how often analysts accept them, with and without time pressure. The tool should show its sources and its confidence, so that checking is easy."
+        },
+        {
+          "beat": "Independent red team",
+          "say": "A red team that did not build the system tests robustness and security: prompt injection through documents, leakage across classifications and misuse."
+        },
+        {
+          "beat": "Evidence and traceability",
+          "say": "Every result is reported with sample sizes and confidence intervals. Each requirement traces to its tests, data versions, model versions and results, so an assessor can reproduce the evidence."
+        },
+        {
+          "beat": "Trade-offs",
+          "say": "Some risks cannot be measured well yet. I say so, document the residual risk for the decision-maker, and narrow the tool's role rather than overclaim."
+        },
+        {
+          "beat": "Operations and re-evaluation",
+          "say": "After deployment come monitoring, incident reporting and defined triggers for re-evaluation: a new model version, new data sources, a change of use, or drift in production results."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Starts from the context of use and a hazard analysis"
+        },
+        {
+          "id": "b",
+          "text": "Acceptance criteria agreed before testing, with owners"
+        },
+        {
+          "id": "c",
+          "text": "Separates verification (requirements met) from validation (fit for the intended use)"
+        },
+        {
+          "id": "d",
+          "text": "Validation trials with real analysts under realistic conditions"
+        },
+        {
+          "id": "e",
+          "text": "Tests for automation bias, for example with seeded wrong outputs"
+        },
+        {
+          "id": "f",
+          "text": "Red-teaming by people who did not build the system, covering robustness and security"
+        },
+        {
+          "id": "g",
+          "text": "Statistical reporting with sample sizes and confidence intervals"
+        },
+        {
+          "id": "h",
+          "text": "Traceability from requirements to tests, data and model versions"
+        },
+        {
+          "id": "i",
+          "text": "Names the events that force a new round of testing after deployment"
+        },
+        {
+          "id": "j",
+          "text": "States residual risks and what could not be measured"
+        }
+      ],
+      "commonMisses": [
+        "Describing only model benchmarks, with no trial involving the analysts who use the tool.",
+        "Inventing specific Defence procedures instead of asking which policies and approvals apply.",
+        "Treating TEVV as a one-off gate before release rather than a process that continues in operation."
+      ],
+      "followUps": [
+        "The red team finds a prompt injection the developers cannot fix before the deadline. What does your plan say happens?",
+        "How many analyst trials do you need before you trust the validation result?",
+        "A new model version arrives. Do you rerun the whole plan?",
+        "The most realistic test data is classified higher than your test environment. How do you test?"
+      ],
+      "ru": "Вопрос из вакансии специалиста по TEVV в оборонном ведомстве. Термин взят из NIST AI RMF: тестирование, оценка, верификация и валидация на всём жизненном цикле, причём верификацию и валидацию в идеале ведут не те люди, что тестируют. Проверяют, умеешь ли ты строить план от контекста и опасностей, разделять верификацию (требования выполнены) и валидацию (годится для дела), испытывать человека вместе с инструментом и обеспечивать прослеживаемость доказательств. Не надо выдумывать оборонные процедуры: честно сказать, что сверился бы с политиками ведомства, и показать, как каждое требование превращается в тест и запись. Сыплются на плане из одних бенчмарков модели и на однократной проверке без триггеров повторной оценки.",
+      "concepts": [
+        "evals.verification-vs-validation",
+        "evals.automation-bias",
+        "evals.acceptance-thresholds",
+        "evals.adversarial-set",
+        "evals.confidence-intervals",
+        "evals.holdout-set",
+        "security.red-teaming",
+        "au-rules.rule-to-artefact",
+        "au-rules.security-classifications"
+      ],
+      "refs": [
+        {
+          "title": "NIST (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0), NIST AI 100-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "NIST (2024). Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile, NIST AI 600-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "NIST CSRC Glossary. Verification",
+          "url": "https://csrc.nist.gov/glossary/term/verification",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "NIST CSRC Glossary. Validation",
+          "url": "https://csrc.nist.gov/glossary/term/validation",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Goddard, Roudsari, Wyatt (2012). Automation bias: a systematic review of frequency, effect mediators, and mitigators",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3240751/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Miller (2024). Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations",
+          "url": "https://arxiv.org/abs/2411.00640",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "au55.q50",
+      "module": "evals",
+      "source": {
+        "id": "au55",
+        "ref": "Q50"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 20,
+      "question": "Build an evaluation harness for an LLM application that runs in CI and blocks bad releases. Which metrics and tools do you use, and why should anyone trust the LLM judges?",
+      "questionRu": "Построй стенд оценки для LLM-приложения, который работает в CI и блокирует плохие релизы. Какие метрики и инструменты ты берёшь и почему LLM-судьям можно верить?",
+      "employerType": "any",
+      "employer": "Core question (every hub)",
+      "hub": "core",
+      "clarify": [
+        "What does the application do, and which failures hurt users most?",
+        "Which changes go through this pipeline: prompts, models, retrieval, code, or all of them?",
+        "How long may the check take on a pull request, and what may each run cost?",
+        "Do we already have human-labelled examples, or do we need to create them?"
+      ],
+      "outline": [
+        {
+          "beat": "Requirements and targets",
+          "say": "I start from what the application does and which failures matter most. That gives the metrics and the thresholds, which I agree with the product owner before the harness exists."
+        },
+        {
+          "beat": "Datasets",
+          "say": "Three sets, versioned like code: a golden set from real traffic, split into slices; an adversarial set with injections and out-of-scope requests; and a regression set of every past failure."
+        },
+        {
+          "beat": "Checks in order",
+          "say": "Deterministic checks run first: schema, citations that exist, numbers that match the source, forbidden content. Then retrieval metrics such as recall at k. Then judge-based metrics such as faithfulness and answer relevance."
+        },
+        {
+          "beat": "Why trust the judges",
+          "say": "A judge earns trust in steps. People label a sample of cases for each criterion, I measure the judge's agreement with them per criterion and per slice, using kappa and a confusion matrix, and only then does the judge gate. I pin the judge model and prompt, and re-check whenever either changes."
+        },
+        {
+          "beat": "Bias controls",
+          "say": "For pairwise judging I run both orders and treat disagreement as a tie, I compare answers of similar length, and I do not let a model judge its own output."
+        },
+        {
+          "beat": "Gate logic",
+          "say": "The candidate runs on the same cases as the baseline. A slice fails when its drop is larger than the agreed margin and not explained by noise, using paired confidence intervals. Critical regression cases must all pass."
+        },
+        {
+          "beat": "Pipeline",
+          "say": "Fast checks run on every pull request and the full suite before release. The job exits non-zero on failure, and the check is required, so a failing run blocks the merge."
+        },
+        {
+          "beat": "Tools",
+          "say": "A framework such as DeepEval, promptfoo or Inspect runs the suite, and RAGAS-style metrics cover RAG. They save plumbing, but the data, the thresholds and the human labels are ours."
+        },
+        {
+          "beat": "Trade-offs",
+          "say": "Bigger sets and repeated runs cost money and time, so I tier the suite, cache unchanged results, and report small slices without gating on them until they have enough cases."
+        },
+        {
+          "beat": "Operations",
+          "say": "In production I run the same judges on a sample of traces, and confirmed failures flow back into the regression set."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Three versioned datasets: real-traffic cases, attack cases and past failures"
+        },
+        {
+          "id": "b",
+          "text": "Metrics chosen from the failures that matter, with thresholds agreed in advance"
+        },
+        {
+          "id": "c",
+          "text": "Deterministic checks run before LLM judges"
+        },
+        {
+          "id": "d",
+          "text": "Judges validated against human labels per criterion and slice, with a chance-corrected measure"
+        },
+        {
+          "id": "e",
+          "text": "Judge model and prompt pinned and re-validated when they change"
+        },
+        {
+          "id": "f",
+          "text": "Controls for judge biases such as position and length"
+        },
+        {
+          "id": "g",
+          "text": "Comparison with a baseline per slice, not one global score"
+        },
+        {
+          "id": "h",
+          "text": "Accounts for run-to-run variance before blocking a release"
+        },
+        {
+          "id": "i",
+          "text": "The check is required in CI, so a failure blocks the merge"
+        },
+        {
+          "id": "j",
+          "text": "Production sampling feeds failures back into the sets"
+        }
+      ],
+      "commonMisses": [
+        "Gating on one average score with no slices and no baseline.",
+        "Answering 'why trust the judge' with the judge model's reputation instead of measured agreement with human labels.",
+        "A gate so noisy that the team learns to rerun it until it passes."
+      ],
+      "followUps": [
+        "Your judge agrees with humans 90 per cent of the time. Is that good enough?",
+        "The provider retires your judge model next quarter. What happens to your gate?",
+        "The full suite takes two hours. How do you keep pull requests fast?",
+        "How do you stop people from editing the test set to make a release pass?"
+      ],
+      "code": [
+        {
+          "title": "Per-slice paired gate against the baseline",
+          "lang": "python",
+          "code": "\"\"\"Release gate: compare a candidate eval run with the baseline, slice by slice.\n\nEach results file maps case id -> {\"slice\": str, \"score\": float, \"critical\": bool}.\nA score can be the mean of several repeated runs of the same case.\n\"\"\"\nimport json\nimport math\nimport sys\nfrom statistics import fmean, stdev\n\nZ = 1.96        # two-sided 95 per cent\nMARGIN = 0.02   # largest drop we tolerate, agreed before the run\nMIN_N = 30      # smaller slices are reported, not gated\n\n\ndef load(path):\n    with open(path) as f:\n        return json.load(f)\n\n\ndef gate(baseline, candidate):\n    failures, diffs = [], {}\n    for case_id, base in baseline.items():\n        cand = candidate.get(case_id)\n        if cand is None:\n            failures.append(f\"case {case_id} missing from the candidate run\")\n            continue\n        if base.get(\"critical\") and cand[\"score\"] < 1.0:\n            failures.append(f\"critical case {case_id} failed\")\n        diffs.setdefault(base[\"slice\"], []).append(cand[\"score\"] - base[\"score\"])\n\n    for name, d in sorted(diffs.items()):\n        n, mean = len(d), fmean(d)\n        se = stdev(d) / math.sqrt(n) if n > 1 else math.inf  # paired differences\n        low, high = mean - Z * se, mean + Z * se\n        print(f\"{name:<16} n={n:<4} delta={mean:+.3f} 95% CI [{low:+.3f}, {high:+.3f}]\")\n        # Block only a drop that is larger than the margin and not explained by noise.\n        if n >= MIN_N and mean < -MARGIN and high < 0:\n            failures.append(f\"slice {name}: drop of {-mean:.3f} is beyond the margin\")\n    return failures\n\n\nif __name__ == \"__main__\":\n    problems = gate(load(sys.argv[1]), load(sys.argv[2]))\n    for p in problems:\n        print(\"FAIL\", p)\n    sys.exit(1 if problems else 0)  # a non-zero exit fails the CI check"
+        }
+      ],
+      "ru": "Главный вопрос модуля, общий для всех городов. В нём три части: стенд в CI, выбор метрик и инструментов и доверие к судьям. Ждут три вида наборов, проверки кодом до судей, гейт против базовой линии по срезам с учётом разброса и обязательную проверку, которая действительно блокирует слияние. На вопрос о доверии сильный ответ – сверка судьи с человеческой разметкой по критериям и срезам, коэффициент с поправкой на случайность, закреплённая версия судьи, повторная сверка при её смене и контроль перекосов. Сыплются на одной средней цифре и на ответе «судья – сильная модель, значит, ему можно верить». Набросок кода показывает, как гейт отличает настоящую просадку на срезе от шума: парные разности по тем же случаям, интервал и согласованный допуск.",
+      "concepts": [
+        "evals.golden-set",
+        "evals.adversarial-set",
+        "evals.regression-set",
+        "evals.deterministic-checks",
+        "evals.llm-judge",
+        "evals.judge-calibration",
+        "evals.judge-biases",
+        "evals.ci-gate",
+        "evals.eval-variance",
+        "evals.eval-tooling",
+        "platform.eval-in-pipeline",
+        "security.injection-tests-in-ci"
+      ],
+      "refs": [
+        {
+          "title": "Zheng et al. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+          "url": "https://arxiv.org/abs/2306.05685",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Shankar et al. (2024). Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences",
+          "url": "https://arxiv.org/abs/2404.12272",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Artstein, Poesio (2008). Inter-Coder Agreement for Computational Linguistics",
+          "url": "https://aclanthology.org/J08-4004/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Langfuse documentation. LLM-as-a-Judge",
+          "url": "https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Miller (2024). Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations",
+          "url": "https://arxiv.org/abs/2411.00640",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "GitHub Docs. About protected branches",
+          "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "GitHub Docs. Setting exit codes for actions",
+          "url": "https://docs.github.com/en/actions/sharing-automations/creating-actions/setting-exit-codes-for-actions",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Python documentation. statistics – Mathematical statistics functions",
+          "url": "https://docs.python.org/3/library/statistics.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "DeepEval documentation. Unit Testing in CI/CD",
+          "url": "https://deepeval.com/docs/evaluation-unit-testing-in-ci-cd",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Promptfoo documentation. CI/CD Integration for LLM Eval and Security",
+          "url": "https://www.promptfoo.dev/docs/integrations/ci-cd/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag15.q4",
+      "module": "evals",
+      "source": {
+        "id": "rag15"
+      },
+      "evidence": "practice",
+      "kind": "concept",
+      "minutes": 5,
+      "question": "How do you evaluate retrieval and generation as two separate things?",
+      "questionRu": "Как оценивать поиск и генерацию по отдельности?",
+      "employerType": "any",
+      "clarify": [
+        "Do we have questions labelled with the passages that answer them, or only questions with answers?",
+        "Is there a reference answer, or must the metrics work without one?",
+        "How many passages reach the prompt: is k fixed?"
+      ],
+      "outline": [
+        {
+          "beat": "Why split",
+          "say": "A wrong answer has two very different causes: the right passage was never retrieved, or it was retrieved and the model misused it. One end-to-end score cannot tell them apart."
+        },
+        {
+          "beat": "Retrieval",
+          "say": "For retrieval I label which passages answer each question, then compute recall at k for the k that reaches the prompt, plus MRR or nDCG when order matters. A big gap between recall at 50 and at 5 says the problem is ranking."
+        },
+        {
+          "beat": "Generation",
+          "say": "For generation I score the answer against the context it actually got: faithfulness, meaning its claims are supported by the passages, and answer relevance, meaning it addresses the question. Citation precision checks the sources it shows."
+        },
+        {
+          "beat": "Isolate generation",
+          "say": "To test generation on its own, I also give it the labelled passages directly. Good answers with those passages and bad answers with the retrieved ones point at retrieval."
+        },
+        {
+          "beat": "Read them together",
+          "say": "Low recall means fix retrieval first. High recall with low faithfulness means fix the prompt, the context assembly or the model."
+        },
+        {
+          "beat": "Graders",
+          "say": "Retrieval metrics are computed by code from the labels. Generation metrics usually need a judge, which I check against human labels first."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Explains why one end-to-end score hides the cause of a failure"
+        },
+        {
+          "id": "b",
+          "text": "Retrieval measured with labelled relevant passages and recall at k"
+        },
+        {
+          "id": "c",
+          "text": "Rank-aware metrics such as MRR or nDCG when order matters"
+        },
+        {
+          "id": "d",
+          "text": "Generation measured with faithfulness to the retrieved context"
+        },
+        {
+          "id": "e",
+          "text": "Answer relevance checked separately from faithfulness"
+        },
+        {
+          "id": "f",
+          "text": "Generation also tested with the labelled passages to isolate it"
+        },
+        {
+          "id": "g",
+          "text": "Uses the two results together to decide what to fix first"
+        }
+      ],
+      "commonMisses": [
+        "Using BLEU or ROUGE against a reference answer as the main metric.",
+        "Scoring only the final answer, so a retrieval failure looks like a model failure."
+      ],
+      "followUps": [
+        "Recall at 10 is high but faithfulness is low. What do you check?",
+        "You have no labelled passages yet. How do you start?",
+        "Why can a faithful answer still be wrong?"
+      ],
+      "ru": "Практический вопрос из шпаргалки по RAG. Проверяют главное правило оценки RAG: поиск и генерацию меряют отдельно, иначе неясно, что чинить. Сильный ответ называет метрики поиска по размеченным отрывкам (полнота на k, а если важен порядок – MRR или nDCG) и метрики ответа на том контексте, который модель реально получила (верность контексту, релевантность ответа, точность ссылок). Полезен приём с подачей размеченных отрывков напрямую: он изолирует генерацию. Сыплются на BLEU и ROUGE как основной метрике и на одной общей цифре качества.",
+      "concepts": [
+        "evals.recall-at-k",
+        "evals.precision-at-k",
+        "evals.mrr",
+        "evals.ndcg",
+        "evals.faithfulness",
+        "evals.answer-relevance",
+        "evals.citation-precision",
+        "rag.failure-points"
+      ],
+      "refs": [
+        {
+          "title": "Es et al. (2023). RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+          "url": "https://arxiv.org/abs/2309.15217",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Ragas documentation. Faithfulness",
+          "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Elastic. Ranking evaluation API (Elasticsearch Guide 7.17)",
+          "url": "https://www.elastic.co/guide/en/elasticsearch/reference/7.17/search-rank-eval.html",
+          "accessed": "2026-11-29",
+          "note": "Older docs version that is no longer updated; the current version of the page has no metric definitions."
+        },
+        {
+          "title": "Gao et al. (2023). Enabling Large Language Models to Generate Text with Citations",
+          "url": "https://arxiv.org/abs/2305.14627",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI API Docs. Evaluation best practices",
+          "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    }
+  ]
+}

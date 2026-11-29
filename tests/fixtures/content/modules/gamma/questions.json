@@ -1,0 +1,134 @@
+{
+  "module": "gamma",
+  "questions": [
+    {
+      "id": "au55.q55",
+      "module": "gamma",
+      "source": {
+        "id": "au55",
+        "ref": "Q55"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 35,
+      "question": "Fixture question au55.q55: explain the idea in your own words.",
+      "questionRu": "Вопрос-фикстура au55.q55: объясни идею своими словами.",
+      "employerType": "enterprise",
+      "hub": "core",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q12",
+      "module": "gamma",
+      "source": {
+        "id": "au55",
+        "ref": "Q12"
+      },
+      "evidence": "posting",
+      "kind": "coding",
+      "minutes": 20,
+      "question": "Fixture question au55.q12: explain the idea in your own words.",
+      "questionRu": "Вопрос-фикстура au55.q12: объясни идею своими словами.",
+      "employerType": "product",
+      "hub": "melbourne",
+      "status": "verified",
+      "clarify": [
+        "What is the scope of the question?",
+        "What does a wrong answer cost?"
+      ],
+      "outline": [
+        {
+          "beat": "Step 1",
+          "say": "Say one or two plain sentences about this step."
+        },
+        {
+          "beat": "Step 2",
+          "say": "Say one or two plain sentences about this step."
+        },
+        {
+          "beat": "Step 3",
+          "say": "Say one or two plain sentences about this step."
+        },
+        {
+          "beat": "Step 4",
+          "say": "Say one or two plain sentences about this step."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "A checkable point a"
+        },
+        {
+          "id": "b",
+          "text": "A checkable point b"
+        },
+        {
+          "id": "c",
+          "text": "A checkable point c"
+        },
+        {
+          "id": "d",
+          "text": "A checkable point d"
+        },
+        {
+          "id": "e",
+          "text": "A checkable point e"
+        }
+      ],
+      "commonMisses": [
+        "Answering a different question."
+      ],
+      "followUps": [
+        "What would you change at ten times the scale?",
+        "What do you measure first?"
+      ],
+      "ru": "Пояснение к листу для тестов: что на самом деле проверяют и на чём обычно сыплются кандидаты.",
+      "concepts": [
+        "alpha.one",
+        "beta.unwritten"
+      ],
+      "refs": [
+        {
+          "title": "A primary source",
+          "url": "https://example.org/source",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "au55.q09",
+      "module": "gamma",
+      "source": {
+        "id": "au55",
+        "ref": "Q09"
+      },
+      "evidence": "posting",
+      "kind": "concept",
+      "minutes": 5,
+      "question": "Fixture question au55.q09: explain the idea in your own words.",
+      "questionRu": "Вопрос-фикстура au55.q09: объясни идею своими словами.",
+      "employerType": "enterprise",
+      "hub": "sydney",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q60",
+      "module": "gamma",
+      "source": {
+        "id": "au55"
+      },
+      "evidence": "posting",
+      "kind": "concept",
+      "minutes": 5,
+      "question": "Fixture question au55.q60: explain the idea in your own words.",
+      "questionRu": "Вопрос-фикстура au55.q60: объясни идею своими словами.",
+      "employerType": "startup",
+      "status": "stub"
+    }
+  ]
+}

@@ -1,0 +1,1367 @@
+{
+  "module": "rag",
+  "concepts": [
+    {
+      "id": "rag.pipeline",
+      "module": "rag",
+      "term": "RAG pipeline",
+      "termRu": "RAG-конвейер",
+      "level": 1,
+      "what": "A pattern in two phases. Ahead of time, documents are parsed, split into chunks, embedded and indexed. For each question, the system retrieves the best chunks and the model answers from them.",
+      "when": "Use it when answers must come from your own or changing documents, must show their source, or must respect access rights – none of which the model's weights can give you.",
+      "cost": "Every stage can fail on its own, so you own an ingestion pipeline, an index to keep fresh and a separate evaluation for each stage. The answer is never better than what retrieval finds.",
+      "scenario": "An assistant must answer from internal policies that change every month and show where each answer came from. Retraining a model every month is not an option. What architecture do you propose?",
+      "example": "Lewis et al. (2020) paired a sequence-to-sequence generator with a dense vector index of Wikipedia, searched by a neural retriever, and reported state-of-the-art results on three open-domain question answering tasks.",
+      "ru": "Два этапа. Заранее: документы разбираются, режутся на куски, превращаются в векторы и попадают в индекс. На каждый вопрос: поиск находит лучшие куски, и модель отвечает по ним. Зачем: знания обновляются без переобучения, у ответа есть источник, а права доступа соблюдаются на уровне поиска. Подвох в том, что это не одна модель, а цепочка, и каждое звено ломается по-своему. Поэтому у каждого этапа своя метрика, а потолок качества ответа задаёт поиск.",
+      "related": [
+        "rag.failure-points",
+        "rag.hybrid-search",
+        "rag.grounded-prompt",
+        "serving.prompt-rag-finetune"
+      ],
+      "refs": [
+        {
+          "title": "Lewis et al. (2020). Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+          "url": "https://arxiv.org/abs/2005.11401",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. RAG and generative AI in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/retrieval-augmented-generation-overview",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.failure-points",
+      "module": "rag",
+      "term": "Failure points of a RAG pipeline",
+      "termRu": "Точки отказа RAG-конвейера",
+      "level": 3,
+      "what": "A stage-by-stage map of how a RAG answer goes wrong: the content is missing, the passage is ranked too low, it is dropped before the prompt, or the model fails to use it, formats it wrongly or answers too broadly.",
+      "when": "Use it to diagnose wrong answers: find the stage that broke before touching the prompt or the model, and give each stage its own metric.",
+      "cost": "It needs evidence for each stage: labelled questions with known source passages, and traces of what was retrieved and what reached the prompt. Without them the map stays a guess.",
+      "scenario": "Users report wrong answers. Your logs hold each question and each answer, but nothing in between. Before you change anything, how do you work out where things break, and what do you start logging?",
+      "example": "Barnett et al. (2024) list seven: missing content, missed top-ranked documents, not in context, not extracted, wrong format, incorrect specificity and incomplete answers.",
+      "ru": "Карта поломок по этапам. Ответ бывает неверным, потому что ответа нет в корпусе; нужный отрывок найден, но стоит слишком низко; он отсеян при сборке контекста; он в контексте, но модель его не извлекла; ответ не в том формате, слишком общий или неполный. Ценность карты – в диагностике: каждый случай лечится в своём месте, и правка промпта помогает только в последних. Авторы статьи сделали ещё один вывод: до конца проверить RAG-систему можно только в работе, поэтому трассы и мониторинг – часть дизайна.",
+      "related": [
+        "rag.pipeline",
+        "rag.abstention",
+        "rag.reranker",
+        "rag.context-budget",
+        "evals.recall-at-k",
+        "evals.faithfulness",
+        "platform.tracing"
+      ],
+      "refs": [
+        {
+          "title": "Barnett et al. (2024). Seven Failure Points When Engineering a Retrieval Augmented Generation System",
+          "url": "https://arxiv.org/html/2401.05856v1",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.document-parsing",
+      "module": "rag",
+      "term": "Layout-aware document parsing",
+      "termRu": "Разбор документов с учётом вёрстки",
+      "level": 2,
+      "what": "Turning PDFs, scans and office files into text that keeps the layout – headings, reading order, tables with rows and columns, page numbers – instead of one flat stream of characters.",
+      "when": "Use it when documents carry meaning in their layout: fee tables, numbered clauses, multi-column pages, forms and scans. Errors made here cannot be fixed later in the pipeline.",
+      "cost": "It is a paid service, very large files can time out, and tables that span pages still need post-processing. Check the output on a sample of real documents before you index everything.",
+      "scenario": "A policy PDF lists fees by customer type in a table. The assistant quotes a fee from the wrong row, and the extracted text shows the table as one long line of numbers. Where do you fix this?",
+      "example": "As of November 2026, the layout model in Azure Document Intelligence returns paragraphs with roles such as title and sectionHeading, tables with cell spans, and Markdown output in which tables are HTML.",
+      "ru": "Разбор, который сохраняет структуру документа: заголовки, порядок чтения, таблицы как таблицы, номера страниц. Простое извлечение текста склеивает таблицу в строку чисел и теряет заголовки, и дальше весь конвейер работает с испорченным материалом: поиск находит не тот кусок, модель путает строки. Это ранняя и дешёвая точка контроля: ошибку разбора потом не исправят ни переранжирование, ни промпт. Плата – деньги за каждый документ, ограничения на размер и время обработки, ручная проверка выборки.",
+      "related": [
+        "rag.chunking-structure-aware",
+        "rag.failure-points",
+        "cloud.azure-document-intelligence"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Document layout analysis with Azure Document Intelligence in Foundry Tools",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/document-intelligence/prebuilt/layout",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Document Layout skill in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/cognitive-search-skill-document-intelligence-layout",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.chunking-fixed",
+      "module": "rag",
+      "term": "Fixed-size chunking",
+      "termRu": "Разбиение на куски фиксированного размера",
+      "level": 1,
+      "what": "Splitting text into pieces of a set length, counted in characters or tokens, wherever the boundary happens to fall. Each piece is embedded and indexed on its own.",
+      "when": "Use it as the baseline: it is simple, predictable in size and keeps every piece under the embedding model's input limit. It suits plain prose without much structure.",
+      "cost": "Boundaries ignore meaning, so a rule and its exception can land in different chunks, tables get cut in half, and a chunk loses the heading that explained it.",
+      "scenario": "You need a first working index over a few thousand plain-text articles by tomorrow, and the model that turns text into vectors accepts at most 8,191 tokens per input. How do you split the text?",
+      "example": "As of November 2026, Microsoft suggests starting the Azure AI Search Text Split skill with pages of 2,000 characters and 500 characters of overlap.",
+      "ru": "Самый простой способ: резать текст на куски одинаковой длины, не глядя на смысл. Хорош как отправная точка и как базовая линия для сравнения: размер предсказуем, кусок гарантированно влезает в модель эмбеддингов. Подвох – границы режут мысль: правило и исключение из него оказываются в разных кусках, таблица рвётся, а кусок из середины раздела теряет заголовок, без которого непонятен. Поэтому фиксированное разбиение дополняют перекрытием или заменяют разбиением по структуре.",
+      "related": [
+        "rag.chunk-overlap",
+        "rag.chunking-structure-aware",
+        "rag.embedding-model"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Chunk documents in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.chunk-overlap",
+      "module": "rag",
+      "term": "Chunk overlap",
+      "termRu": "Перекрытие кусков",
+      "level": 1,
+      "what": "Each chunk repeats a little text from the end of the previous one, so a sentence cut at a boundary still appears whole in one of the two chunks.",
+      "when": "Use it with fixed-size chunks, where boundaries fall mid-thought. Text split along its own headings and paragraphs needs less of it.",
+      "cost": "Overlapping text is stored and embedded twice, so the index grows, and near-identical neighbours can take several places in the top results.",
+      "scenario": "Answers often miss the second half of a rule: the matching piece of text ends mid-sentence, and the rest sits at the start of the next piece, which ranks lower. What simple change to the splitting helps?",
+      "example": "In Microsoft's chunking guide, a 200-page PDF split into 1,000-character chunks gave 172 chunks with no overlap and 216 with 200 characters of overlap.",
+      "ru": "Соседние куски частично повторяют друг друга: конец одного – начало следующего. Тогда фраза, разрезанная границей, целиком попадает хотя бы в один кусок. Нужно в основном при фиксированном разбиении. Цена – индекс растёт, а почти одинаковые соседи могут занять несколько мест в выдаче. Microsoft в одном и том же руководстве советует то 10–15 %, то 25 %: это отправная точка, а не правило, величину подбирают замером.",
+      "related": [
+        "rag.chunking-fixed",
+        "rag.mmr"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Chunk documents in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.chunking-structure-aware",
+      "module": "rag",
+      "term": "Structure-aware chunking",
+      "termRu": "Разбиение по структуре документа",
+      "level": 2,
+      "what": "Splitting documents along their own structure – sections, headings, list items, table boundaries – and attaching the heading path to each chunk, such as 'Leave policy > Parental leave > Eligibility'.",
+      "when": "Use it for manuals, policies, contracts and regulations, where a section is a unit of meaning and a chunk without its heading is ambiguous.",
+      "cost": "It depends on parsing that finds the headings correctly. Sections vary a lot in length, so long ones still need a size limit and short ones may need merging.",
+      "scenario": "Two pieces of text both say 'applies after 12 months of service' – one about parental leave, one about long service leave. Retrieval returns the wrong one, and nothing in it says which section it came from. What do you change?",
+      "example": "As of November 2026, the Azure AI Search Document Layout skill splits Markdown output by headings and returns each chunk with its section titles, down to a depth you set between h1 and h6.",
+      "ru": "Резать документ по его собственной структуре: разделам, заголовкам, пунктам, границам таблиц, а к каждому куску приписывать путь заголовков. Тогда кусок «через 12 месяцев работы» несёт с собой «Отпуск по уходу за ребёнком», и поиск и модель видят, о чём он. Главная зависимость – разбор документа: если заголовки не распознаны, структуры нет. Разделы бывают огромными и крошечными, поэтому на практике это сочетание: по структуре, но с ограничением размера.",
+      "related": [
+        "rag.document-parsing",
+        "rag.chunking-fixed",
+        "rag.chunk-metadata",
+        "rag.contextual-retrieval"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Document Layout skill in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/cognitive-search-skill-document-intelligence-layout",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Chunk documents in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-chunk-documents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.parent-child-retrieval",
+      "module": "rag",
+      "term": "Parent-child retrieval",
+      "termRu": "Поиск по мелким кускам с выдачей крупных",
+      "level": 2,
+      "what": "Index small chunks for precise matching, but keep a link from each one to a larger parent – a section, a page or the whole document. Search hits the small chunk; the model receives the parent.",
+      "when": "Use it when the best-matching text is short but the answer needs its surroundings: the conditions, the exceptions, the header row of a table.",
+      "cost": "Parents fill the context budget fast, and several hits in one parent must be merged. You store two levels and keep the links right on every update. The gain is not guaranteed, so measure it.",
+      "scenario": "Small pieces of text match questions precisely but reach the model without the conditions around them. Large pieces keep the conditions but match poorly. How do you get both?",
+      "example": "LlamaIndex's auto-merging retriever indexes 128-token leaves under 512- and 2,048-token parents and swaps in the parent when enough of its leaves match. In its own example, answers scored roughly the same as plain retrieval.",
+      "ru": "Ищем по мелким кускам, а модели отдаём крупный: раздел, страницу или документ, из которого кусок взят. Мелкий кусок точнее совпадает с вопросом, крупный несёт условия и исключения, без которых ответ неполный. Цена – крупные родители быстро съедают бюджет контекста, несколько попаданий в одного родителя надо склеивать, а связи «кусок – родитель» – поддерживать при каждом обновлении. Выигрыш не гарантирован: в собственном примере LlamaIndex результат почти не отличился от обычного поиска, поэтому решает замер.",
+      "related": [
+        "rag.chunking-structure-aware",
+        "rag.context-budget",
+        "rag.chunk-metadata"
+      ],
+      "refs": [
+        {
+          "title": "LlamaIndex documentation. Auto Merging Retriever",
+          "url": "https://developers.llamaindex.ai/python/examples/retrievers/auto_merging_retriever/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Define index projections in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/search-how-to-define-index-projections",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.chunk-metadata",
+      "module": "rag",
+      "term": "Chunk metadata",
+      "termRu": "Метаданные куска",
+      "level": 2,
+      "what": "Fields stored with each chunk besides its text and vector: source document, section path, version, effective date, language, jurisdiction and access groups.",
+      "when": "Use them to filter (only the current version, only this product), to cite exactly, to delete everything from one source, and to enforce access rights inside the search.",
+      "cost": "They must be extracted reliably and kept in step with the source. A wrong or missing version field quietly serves superseded text, and missing access fields expose documents.",
+      "scenario": "The assistant quotes a 2023 policy that was replaced last year. Both versions sit in the index, and their pieces of text look almost the same. What would let retrieval tell them apart?",
+      "example": "Barnett et al. found that adding file names and chunk numbers to the retrieved context helped the model extract answers. Azure AI Search needs permission fields copied onto every chunk for its access filters to apply.",
+      "ru": "Всё, что хранится при куске кроме текста и вектора: источник, путь заголовков, версия, дата вступления в силу, язык, юрисдикция, группы доступа. Через метаданные работают фильтры («только действующая версия»), точные ссылки, удаление всего, что пришло из одного документа, и проверка прав внутри поиска. Подвох – метаданные надо надёжно извлекать и держать свежими: ошибка в поле версии тихо отдаёт устаревший текст, а забытые поля прав открывают закрытые документы.",
+      "related": [
+        "rag.metadata-filtering",
+        "rag.permission-aware-retrieval",
+        "rag.citations",
+        "rag.incremental-indexing"
+      ],
+      "refs": [
+        {
+          "title": "Barnett et al. (2024). Seven Failure Points When Engineering a Retrieval Augmented Generation System",
+          "url": "https://arxiv.org/html/2401.05856v1",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Define index projections in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/search-how-to-define-index-projections",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.incremental-indexing",
+      "module": "rag",
+      "term": "Incremental indexing and deletion",
+      "termRu": "Инкрементальная индексация и удаление",
+      "level": 3,
+      "what": "Keeping the index in step with its sources by processing only what changed: new and edited documents are parsed and embedded again, deleted ones are removed, all through the same pipeline.",
+      "when": "Use it for any corpus that changes. Deletion matters most: withdrawn or legally removed documents must stop appearing in answers within an agreed time.",
+      "cost": "You need change and deletion detection at the source, which not every store provides. A new embedding model is not incremental: every vector must be rebuilt, because vectors from different models do not mix.",
+      "scenario": "A document was withdrawn for legal reasons last week, but the assistant still quotes it. The nightly job only adds new and changed files. What is missing from the pipeline?",
+      "example": "As of November 2026, Azure AI Search indexers spot changed blobs by timestamp but cannot see deletions: you need a soft-delete policy from the very first run, or orphaned chunks stay in the index.",
+      "ru": "Индекс догоняет источники по изменениям: новые и правленые документы заново разбираются и превращаются в векторы, удалённые – вычищаются, и всё это одним конвейером. Самое опасное здесь – удаление: многие источники сообщают об изменениях, но молчат об удалениях, и куски отозванного документа продолжают жить в индексе. Отдельный случай – смена модели эмбеддингов: это не обновление, а полная пересборка, потому что векторы разных моделей несравнимы даже при одинаковой размерности.",
+      "related": [
+        "rag.stale-index",
+        "rag.index-versioning",
+        "rag.chunk-metadata",
+        "rag.embedding-model"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Changed and deleted blobs in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/search-how-to-index-azure-blob-changed-deleted",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Embedding model migration best practices in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-migrate-embedding-models",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.contextual-retrieval",
+      "module": "rag",
+      "term": "Contextual retrieval",
+      "termRu": "Контекст документа, приписанный к куску",
+      "level": 3,
+      "what": "Before indexing, a model writes a short note for each chunk that places it in its document – which company, which report, which section – and the note is embedded and keyword-indexed together with the chunk.",
+      "when": "Use it when chunks are ambiguous out of context ('revenue grew 3%' – whose, and when?) and retrieval misses them, after cheaper fixes such as heading paths have been tried.",
+      "cost": "One model call per chunk at indexing time, repeated whenever a document changes. Prompt caching makes it affordable but not free, and the gain must be measured on your own questions.",
+      "scenario": "Many pieces of text in a corpus of quarterly reports say things like 'revenue grew 3 per cent over the previous quarter' without naming the company. Search keeps returning the wrong company's figures. What do you change at indexing time?",
+      "example": "Anthropic reported that the added notes cut top-20 retrieval failures by 35 per cent with embeddings alone, 49 per cent with BM25 added, and 67 per cent with reranking on top.",
+      "ru": "Перед индексацией модель пишет к каждому куску короткую справку о том, где он стоит в документе: чья это отчётность, за какой период, из какого раздела. Справку индексируют вместе с куском – и по смыслу, и по словам. Помогает, когда куски вне документа двусмысленны. Цена – вызов модели на каждый кусок, и при каждом изменении документа заново. Кэширование промпта делает это дешевле, но не бесплатно. Сначала стоит попробовать дешёвое: путь заголовков в куске. Если он не спасает – тогда уже это.",
+      "related": [
+        "rag.chunking-structure-aware",
+        "rag.hybrid-search",
+        "rag.reranker",
+        "llm.prompt-caching"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic (2024). Introducing Contextual Retrieval",
+          "url": "https://www.anthropic.com/research/contextual-retrieval",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.embedding-model",
+      "module": "rag",
+      "term": "Embedding model",
+      "termRu": "Модель эмбеддингов",
+      "level": 1,
+      "what": "A model that turns text into a fixed-length vector, so that texts with similar meaning land close together. The same model must embed both the documents and the queries.",
+      "when": "Choose it by measuring retrieval on your own labelled questions, in your languages and your domain. Public leaderboards give you a shortlist, not a decision.",
+      "cost": "Bigger models and more dimensions cost more to run and store. Switching later means embedding the whole corpus again: vectors from different models are not compatible, even when the dimensions match.",
+      "scenario": "Two candidate models for turning text into vectors lead a public leaderboard, but your corpus is Australian legal text full of defined terms. How do you decide which one to use?",
+      "example": "The MTEB benchmark spans 8 task types, 58 datasets and 112 languages, and found that no single text embedding method was best across all tasks.",
+      "ru": "Модель, которая превращает текст в вектор фиксированной длины так, что близкие по смыслу тексты оказываются рядом. Ключевое правило: документы и запросы кодирует одна и та же модель. Выбирают её не по таблице лидеров, а замером полноты поиска на своих размеченных вопросах: авторы MTEB показали, что универсального победителя нет. Смена модели потом стоит дорого: весь корпус пересчитывается заново, потому что векторы разных моделей несовместимы даже при одинаковой размерности.",
+      "related": [
+        "rag.similarity-metrics",
+        "rag.index-versioning",
+        "evals.recall-at-k",
+        "llm.token-embedding"
+      ],
+      "refs": [
+        {
+          "title": "Muennighoff et al. (2022). MTEB: Massive Text Embedding Benchmark",
+          "url": "https://arxiv.org/abs/2210.07316",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Generate embeddings for Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-generate-embeddings",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Embedding model migration best practices in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-migrate-embedding-models",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.similarity-metrics",
+      "module": "rag",
+      "term": "Similarity metrics",
+      "termRu": "Меры близости векторов",
+      "level": 1,
+      "what": "Ways to score how close two vectors are: cosine similarity compares direction only, dot product combines direction and length, and Euclidean distance measures the straight-line gap.",
+      "when": "Use the metric the embedding model was built for, as its documentation says. For vectors normalised to length one, cosine and dot product give the same ranking, and dot product is slightly faster.",
+      "cost": "A wrong metric degrades ranking without any error message. Raw scores differ between models and services, so a threshold tuned in one setup does not carry over to another.",
+      "scenario": "To save compute you switch the index from cosine to dot product, and ranking gets worse for some queries but not for others. What do you check about the stored vectors?",
+      "example": "As of November 2026, Azure AI Search reports a cosine match as 1 / (1 + cosine distance), so its scores run from about 0.333 to 1 rather than from -1 to 1.",
+      "ru": "Три способа сказать, насколько векторы близки: косинус смотрит только на направление, скалярное произведение – на направление и длину, евклидово расстояние – на прямую дистанцию. Правило: брать меру, под которую сделана модель эмбеддингов, это написано в её документации. Для векторов единичной длины косинус и скалярное произведение ранжируют одинаково, а второе чуть быстрее. Подвох в шкалах: сервисы пересчитывают оценки по-своему, и порог, подобранный в одной системе, в другой не работает.",
+      "related": [
+        "rag.embedding-model",
+        "rag.ann-index",
+        "rag.top-k-and-thresholds"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Vector relevance and ranking in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-ranking",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Generate embeddings for Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-generate-embeddings",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.ann-index",
+      "module": "rag",
+      "term": "Approximate nearest neighbour index (HNSW)",
+      "termRu": "Индекс приближённого поиска ближайших соседей (HNSW)",
+      "level": 2,
+      "what": "An index that finds the nearest vectors without comparing the query with every stored vector. HNSW, the common choice, builds a layered graph and walks it from coarse layers to fine ones.",
+      "when": "Use it once exact search is too slow for your corpus and latency budget. Keep exact search for small indexes, very selective filters, and as the ground truth for measuring recall.",
+      "cost": "It trades some recall for speed: the graph sits in memory, takes time to build, and its parameters (m, ef) set the balance. Results can differ from exact search without any error being raised.",
+      "scenario": "Exact nearest-neighbour search over 50 million vectors takes seconds per query, and retrieval has a budget of 100 milliseconds. What kind of index do you use, and how do you find out what it costs you in quality?",
+      "example": "pgvector's HNSW defaults are m = 16, ef_construction = 64 and ef_search = 40. To see how much recall you give up, compare its results with exact search on the same queries.",
+      "ru": "Индекс, который находит ближайшие векторы, не сравнивая запрос с каждым. Самый распространённый – HNSW: многослойный граф, по которому поиск спускается от грубых слоёв к точным. Плата – часть полноты: результат может отличаться от точного поиска, и никакой ошибки при этом не будет. Граф держится в памяти, строится долго, а параметры m и ef задают баланс полноты, скорости и памяти. Точный поиск остаётся полезным: для маленьких индексов, очень избирательных фильтров и как эталон, по которому меряют потерю полноты.",
+      "related": [
+        "rag.similarity-metrics",
+        "rag.vector-store-choice",
+        "rag.metadata-filtering",
+        "ml-coding.candidate-generation-and-ranking"
+      ],
+      "refs": [
+        {
+          "title": "Malkov, Yashunin (2018). Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs",
+          "url": "https://arxiv.org/abs/1603.09320",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Vector relevance and ranking in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-ranking",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "pgvector README. Open-source vector similarity search for Postgres",
+          "url": "https://github.com/pgvector/pgvector",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.vector-store-choice",
+      "module": "rag",
+      "term": "Choosing a vector store",
+      "termRu": "Выбор векторного хранилища",
+      "level": 2,
+      "what": "Deciding where the vectors live: a managed search service, a dedicated vector database, or a vector extension to a database you already run, such as pgvector for PostgreSQL.",
+      "when": "Decide from what you already operate and what you need: hybrid search, filtering, access control, scale, data residency, and who will operate it.",
+      "cost": "Each option trades something. An extension keeps data, permissions and transactions in one place, but you assemble hybrid search yourself. A managed service adds features, and also a new copy of the data to secure and sync.",
+      "scenario": "Your product data already lives in PostgreSQL, with permissions managed there. A team proposes a new dedicated database for a two-million-chunk search feature. What do you weigh before agreeing?",
+      "example": "pgvector keeps Postgres features such as ACID transactions and pairs with Postgres full-text search for hybrid retrieval. As of November 2026, a Databricks standard endpoint holds about 320 million 768-dimension vectors.",
+      "ru": "Где жить векторам: в управляемом поисковом сервисе, в отдельной векторной базе или в расширении к базе, которая уже есть (pgvector для PostgreSQL). Решают не по рейтингам, а по тому, что уже эксплуатируется и что нужно: гибридный поиск, фильтры, права, масштаб, размещение данных, кто будет это сопровождать. Расширение держит данные, права и транзакции в одном месте, но гибридный поиск придётся собрать самим. Отдельный сервис даёт готовые функции, но появляется ещё одна копия данных, которую надо защищать и синхронизировать.",
+      "related": [
+        "rag.ann-index",
+        "rag.hybrid-search",
+        "rag.permission-aware-retrieval",
+        "platform.databricks-vector-search",
+        "cloud.azure-ai-search"
+      ],
+      "refs": [
+        {
+          "title": "pgvector README. Open-source vector similarity search for Postgres",
+          "url": "https://github.com/pgvector/pgvector",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Databricks documentation. Databricks AI Search (formerly Vector Search)",
+          "url": "https://docs.databricks.com/aws/en/vector-search/vector-search",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.bm25",
+      "module": "rag",
+      "term": "BM25",
+      "termRu": "Ранжирование по словам BM25",
+      "level": 2,
+      "what": "A keyword ranking function. It scores a document by the query terms it contains, gives rare terms more weight, gives less and less credit for repeats, and corrects for document length.",
+      "when": "Use it for words that must match exactly – names, codes, legal terms, rare jargon – and as a baseline. It needs no model, works on day one and is a robust baseline across domains.",
+      "cost": "It matches words, not meaning, so synonyms and paraphrases are missed unless you add synonym lists. Tokenisation and language analysers decide what counts as a match.",
+      "scenario": "You need a search baseline for a new corpus today. No vector model has been chosen yet, there is no labelled data, and rare technical terms matter most. What do you start with, and which two parameters would you tune?",
+      "example": "Azure AI Search defaults to k1 = 1.2 and b = 0.75. Robertson and Zaragoza report that b between 0.5 and 0.8 and k1 between 1.2 and 2 work reasonably well in many settings.",
+      "ru": "Ранжирование по словам. Документ получает баллы за слова запроса, которые в нём есть: редкие слова весят больше, повторы дают всё меньше (параметр k1), длинные документы штрафуются (параметр b). Сильная сторона – точные совпадения: фамилии, артикулы, номера пунктов, редкие термины; модель не нужна, работает сразу. На наборе BEIR BM25 оказался устойчивой базовой линией, а плотные модели вне своей области часто его не обгоняли. Слабая сторона – синонимы и перефразировки.",
+      "related": [
+        "rag.hybrid-search",
+        "rag.reciprocal-rank-fusion"
+      ],
+      "refs": [
+        {
+          "title": "Robertson, Zaragoza (2009). The Probabilistic Relevance Framework: BM25 and Beyond",
+          "url": "https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Configure BM25 relevance scoring in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/index-ranking-similarity",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Thakur et al. (2021). BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+          "url": "https://arxiv.org/abs/2104.08663",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.hybrid-search",
+      "module": "rag",
+      "term": "Hybrid search",
+      "termRu": "Гибридный поиск",
+      "level": 2,
+      "what": "Run a keyword search (BM25) and a vector search for the same query, then merge the two ranked lists into one.",
+      "when": "Use it when queries mix meaning with exact tokens – product codes, names, error strings, clause numbers – which embeddings tend to blur.",
+      "cost": "You maintain a keyword index next to the vector index – in one engine such as Azure AI Search, or in two systems you must keep in sync – tune a fusion step, and pay more latency than for a single search.",
+      "scenario": "Vector retrieval returns passages on the right topic but keeps missing the one that contains the exact part number the user typed. What do you change first?",
+      "example": "Azure AI Search runs the full-text and vector queries in parallel and merges the results with reciprocal rank fusion.",
+      "ru": "Это два поиска по одному запросу: по словам (BM25) и по смыслу (векторный), а затем слияние двух списков. Векторы хорошо ловят перефразировки, но размывают точные токены: артикулы, фамилии, коды ошибок, номера пунктов. Поиск по словам ловит именно их. Плата – индекс по словам рядом с векторным (в одном движке, как Azure AI Search, или в отдельной системе, которую придётся синхронизировать), шаг слияния, который надо настроить, и чуть большая задержка.",
+      "related": [
+        "rag.reciprocal-rank-fusion",
+        "rag.reranker"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Hybrid search using vectors and full-text search in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Robertson, Zaragoza (2009). The Probabilistic Relevance Framework: BM25 and Beyond",
+          "url": "https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic (2024). Introducing Contextual Retrieval",
+          "url": "https://www.anthropic.com/research/contextual-retrieval",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.reciprocal-rank-fusion",
+      "module": "rag",
+      "term": "Reciprocal rank fusion (RRF)",
+      "termRu": "Слияние по обратным рангам",
+      "level": 2,
+      "what": "A way to merge ranked lists using positions only: each document scores the sum of 1 / (k + rank) over the lists it appears in.",
+      "when": "Use it to combine BM25 and vector results, whose raw scores sit on different scales and cannot simply be added.",
+      "cost": "It throws the scores away, so a clear winner and a near-tie look the same, and it trusts every retriever equally unless you add weights.",
+      "scenario": "One retriever returns scores in the tens, the other returns cosine similarities between 0 and 1. How do you merge the two result lists without normalising the scores?",
+      "example": "The original paper fixed k at 60. A document ranked 1st in one list and 3rd in the other scores 1/61 + 1/63, about 0.032.",
+      "ru": "Способ слить несколько ранжированных списков, глядя только на места, а не на оценки. За каждый список документ получает 1 / (k + место), вклады складываются. Это удобно, когда оценки несравнимы: у BM25 одна шкала, у косинусной близости другая. Обратная сторона: метод не видит, насколько первый результат оторвался от второго, и считает оба поиска одинаково надёжными.",
+      "related": [
+        "rag.hybrid-search"
+      ],
+      "refs": [
+        {
+          "title": "Cormack, Clarke, Buettcher (2009). Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods",
+          "url": "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Relevance scoring in hybrid search using Reciprocal Rank Fusion (RRF)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.reranker",
+      "module": "rag",
+      "term": "Cross-encoder reranker",
+      "termRu": "Переранжирование кросс-энкодером",
+      "level": 2,
+      "what": "A second-stage model that reads the query and one candidate passage together and outputs a relevance score; the candidates are then reordered by that score.",
+      "when": "Use it when the right passage is usually among the first 50 to 100 candidates but too rarely among the few that reach the prompt.",
+      "cost": "One model pass per candidate, so latency and cost grow with the candidate count. It cannot rescue a passage that retrieval never returned.",
+      "scenario": "Recall at 50 is high but recall at 5 is poor: the answer is retrieved, just ranked too low to reach the prompt. What do you add?",
+      "example": "Retrieve about 100 candidates with BM25 or a bi-encoder, score each against the query with a cross-encoder, and pass the best 5 to 10 to the model.",
+      "ru": "Вторая ступень поиска. Первая быстро достаёт около сотни кандидатов, вторая читает запрос вместе с каждым кандидатом и ставит оценку релевантности. Такая модель точнее, потому что видит запрос и текст одновременно, но прогонять её по всему корпусу слишком медленно. Помогает, когда нужный отрывок найден, но стоит низко. Если отрывка среди кандидатов нет, переранжирование его не спасёт.",
+      "related": [
+        "rag.hybrid-search"
+      ],
+      "refs": [
+        {
+          "title": "Sentence Transformers documentation. Retrieve & Re-Rank",
+          "url": "https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Nogueira, Cho (2019). Passage Re-ranking with BERT",
+          "url": "https://arxiv.org/abs/1901.04085",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.mmr",
+      "module": "rag",
+      "term": "Maximal marginal relevance (MMR)",
+      "termRu": "Максимальная маргинальная релевантность",
+      "level": 2,
+      "what": "A greedy re-ranking that picks each next result by its relevance to the query minus its similarity to the results already picked, with a weight lambda between the two.",
+      "when": "Use it when the top results are near-duplicates – the same paragraph from several versions or templates – and the prompt has room for only a few passages.",
+      "cost": "Diversity can push out a second passage that the answer actually needs, and lambda is one more setting to tune on labelled data. It adds similarity computations over the candidate set.",
+      "scenario": "The five passages sent to the model are almost the same text, copied across five versions of a template, so the context holds one fact five times. How do you choose passages instead?",
+      "example": "In Carbonell and Goldstein (1998), lambda = 1 gives the plain relevance ranking and lambda = 0 maximal diversity. They suggest about 0.3 to explore a topic and 0.7 to focus on it.",
+      "ru": "Переранжирование, которое выбирает результаты по одному: следующий – тот, кто релевантен запросу и при этом не похож на уже выбранных. Вес лямбда задаёт баланс: 1 – обычная выдача по релевантности, 0 – максимум разнообразия. Полезно, когда верх выдачи забит почти одинаковыми кусками, а в промпт влезает всего несколько. Подвох – разнообразие может вытеснить второй кусок, который для ответа как раз нужен. Иногда честнее убрать дубли при индексации, чем лечить их на выдаче.",
+      "related": [
+        "rag.reranker",
+        "rag.context-budget",
+        "rag.chunk-overlap",
+        "ml-coding.diversity-reranking"
+      ],
+      "refs": [
+        {
+          "title": "Carbonell, Goldstein (1998). The Use of MMR, Diversity-Based Reranking for Reordering Documents and Producing Summaries",
+          "url": "https://www.cs.cmu.edu/~jgc/publication/The_Use_MMR_Diversity_Based_LTMIR_1998.pdf",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.metadata-filtering",
+      "module": "rag",
+      "term": "Metadata filtering",
+      "termRu": "Фильтрация по метаданным",
+      "level": 2,
+      "what": "Restricting a search to chunks whose fields match conditions – product, region, document type, date, version – together with the similarity match.",
+      "when": "Use it when the question or the user's context fixes the scope: only current versions, only this jurisdiction, only this customer. Filters give a precision that embeddings cannot.",
+      "cost": "Filtering after the vector search can return fewer results than asked for, or none. Filtering during it depends on the engine: Azure's pre-filter keeps recall but slows on very selective filters, while Qdrant can lose recall on combined strict filters. Filters are only as good as the metadata.",
+      "scenario": "Users of a multi-country assistant get answers that quote another country's rules. The pieces of text look alike, apart from a jurisdiction field that retrieval ignores. What do you change?",
+      "example": "As of November 2026, Azure AI Search pre-filters by default on indexes created since about October 2023, because that returns k results whenever they exist; post-filtering is faster but can miss matches when the filter is selective.",
+      "ru": "Сузить поиск до кусков с нужными полями: продукт, регион, тип документа, дата, версия. Фильтр даёт точность, которой у векторов нет: вектор не знает, что пункт австралийский, а не новозеландский. Главный выбор – когда фильтровать. После векторного поиска быстро, но можно получить меньше результатов, чем просили, или ни одного. Во время поиска всё зависит от движка: у Azure полнота сохраняется, но очень избирательный фильтр замедляет запрос; Qdrant при немногих совпадениях просто считает их точно, а полноту может терять на сочетании нескольких строгих фильтров. И фильтр не лучше метаданных: пустое поле версии отфильтровать нельзя.",
+      "related": [
+        "rag.chunk-metadata",
+        "rag.permission-aware-retrieval",
+        "rag.ann-index"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Vector query filters in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-filters",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "pgvector README. Open-source vector similarity search for Postgres",
+          "url": "https://github.com/pgvector/pgvector",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Qdrant documentation. Filtering in Vector Search: When to Use What",
+          "url": "https://qdrant.tech/documentation/search-design/vector-search-filtering/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.permission-aware-retrieval",
+      "module": "rag",
+      "term": "Permission-aware retrieval",
+      "termRu": "Поиск с учётом прав доступа",
+      "level": 3,
+      "what": "Each chunk carries the access rights of its source document, and the search itself filters by the caller's identity and groups, so the model never sees text the user may not read.",
+      "when": "Use it whenever one index serves users with different permissions, which is almost every enterprise assistant.",
+      "cost": "Permissions must be copied into the index and kept fresh. Filtering after the search instead of inside it can return too few results, and the unauthorised text has already left the index.",
+      "scenario": "One index holds HR and finance documents for the whole company. How do you make sure an answer never draws on a document the asker cannot open?",
+      "example": "As of November 2026, Azure AI Search offers two families: security filters that your application adds to every query, and native filtering that checks the end user's Entra token, sent in its own header, against permissions indexed with each document.",
+      "ru": "У каждого куска хранятся права исходного документа, а поиск сам отсекает то, что спрашивающему видеть нельзя. Тогда запретный текст вообще не доходит до модели. Фильтровать после поиска плохо по двум причинам: в выдаче может остаться меньше результатов, чем нужно, а чужие отрывки уже покинули индекс. Главная трудность – держать права в индексе свежими: документу сменили список доступа, а индекс ещё помнит старый (у Azure для ACL из ADLS снимок обновляется примерно раз в сутки). Членство в группах проверяется по токену в момент запроса, и у него своя задержка из-за кэшей.",
+      "refs": [
+        {
+          "title": "Microsoft Learn. Security filters for trimming results in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Document-level access control in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM08:2025 Vector and Embedding Weaknesses",
+          "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Qdrant documentation. Filtering in Vector Search: When to Use What",
+          "url": "https://qdrant.tech/documentation/search-design/vector-search-filtering/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.query-rewriting",
+      "module": "rag",
+      "term": "Query rewriting (multi-query, HyDE)",
+      "termRu": "Переписывание запроса",
+      "level": 2,
+      "what": "Before searching, a model reformulates the user's question: it resolves follow-ups, fixes typos, adds synonyms, splits it into sub-queries, or writes a hypothetical answer and searches with that instead (HyDE).",
+      "when": "Use it when questions are short, vague or conversational – 'and for part-timers?' – or use different words from the documents, and recall on labelled questions shows the original query misses.",
+      "cost": "Each rewrite is a model call that adds latency before retrieval starts. Rewrites can drop exact terms such as product codes. HyDE's fake answer often contains false details and relies on the encoder to ignore them, so measure it on your own questions.",
+      "scenario": "In a chat, the user's follow-up is just 'what about for part-timers?'. Searching with that text alone returns nothing useful. What do you do before retrieval?",
+      "example": "HyDE has a model write a fake answer, embeds it, and retrieves the real documents nearest to it. As of November 2026, Azure AI Search query rewriting is in preview and returns up to 10 rewrites.",
+      "ru": "Модель переписывает вопрос до поиска: подставляет контекст разговора, исправляет опечатки, добавляет синонимы, разбивает сложный вопрос на несколько или пишет гипотетический ответ и ищет уже по нему (HyDE). Нужно, когда вопросы короткие, разговорные или сформулированы не теми словами, что в документах. Цена – лишний вызов модели до поиска. Подвох – переписанный запрос может потерять точный артикул или номер, поэтому по исходному запросу обычно ищут тоже. А гипотетический ответ HyDE часто содержит ложные детали: авторы рассчитывают, что кодировщик их отбросит, и это стоит проверить замером на своих вопросах.",
+      "related": [
+        "rag.hybrid-search",
+        "rag.multi-hop-retrieval",
+        "rag.agentic-rag"
+      ],
+      "refs": [
+        {
+          "title": "Gao et al. (2022). Precise Zero-Shot Dense Retrieval without Relevance Labels",
+          "url": "https://arxiv.org/abs/2212.10496",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Rewrite queries with semantic ranker in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/semantic-how-to-query-rewrite",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.top-k-and-thresholds",
+      "module": "rag",
+      "term": "Top-k and score thresholds",
+      "termRu": "Top-k и пороги оценки",
+      "level": 2,
+      "what": "Two controls on how much retrieval passes on: top-k keeps a fixed number of best matches, and a score threshold drops matches below a minimum similarity, even if fewer than k remain.",
+      "when": "Use a large k for the first stage and a small one after reranking. Add a threshold when off-topic questions should get nothing back rather than the nearest unrelated passages.",
+      "cost": "Vector search always returns k neighbours, however poor. Thresholds depend on the model and the score scale, need re-tuning after any model change, and do not suit fused hybrid scores.",
+      "scenario": "Someone asks the HR assistant about the cafeteria menu. The index has nothing on it, yet search returns five HR passages with low similarity, and the model writes an answer from them. What do you change in retrieval?",
+      "example": "As of November 2026, Azure AI Search returns k results even for nonsense queries; a preview threshold setting can drop matches below, say, a vector similarity of 0.8 before results are fused.",
+      "ru": "Два рычага, которые решают, сколько поиск отдаёт дальше. Top-k – фиксированное число лучших совпадений. Порог – отсечка по минимальной близости, даже если останется меньше k. Векторный поиск всегда возвращает k соседей, даже на бессмысленный вопрос, и без порога модель получает мусор и честно по нему отвечает. Подвох порогов – они привязаны к модели и шкале: сменили модель – подбирайте заново. А в гибридном поиске порог по итоговой оценке почти бесполезен: шкала RRF узкая и неустойчивая.",
+      "related": [
+        "rag.abstention",
+        "rag.reranker",
+        "rag.similarity-metrics",
+        "rag.context-budget"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Create a vector query in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-query",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Vector relevance and ranking in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-ranking",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.grounded-prompt",
+      "module": "rag",
+      "term": "Grounded prompt",
+      "termRu": "Промпт с опорой на контекст",
+      "level": 1,
+      "what": "A prompt that supplies the retrieved passages, tells the model to answer only from them, and says what to do when they are not enough.",
+      "when": "Use it in every RAG system as the baseline instruction. It turns the model from a source of facts into a reader of your sources.",
+      "cost": "Instructions reduce answers from memory but do not remove them, so you still measure faithfulness. Over-strict wording makes the model refuse questions that the context does answer.",
+      "scenario": "The assistant receives the right passages, yet its answers add details found in none of them – facts it seems to bring from elsewhere. What do you change in how you ask the model to answer?",
+      "example": "Anthropic's guidance: put long documents first, wrap each in tags with its source, ask the question at the end, and allow 'I don't know'. Questions at the end improved quality by up to 30 per cent in its tests.",
+      "ru": "Промпт, который даёт модели найденные отрывки, требует отвечать только по ним и говорит, что делать, если их не хватает. Это базовая инструкция любого RAG: модель из источника фактов превращается в читателя ваших источников. Помогает и устройство промпта: документы в начале, у каждого метка источника, вопрос в конце. Подвох – инструкция снижает ответы «из памяти», но не убирает их, поэтому верность контексту всё равно измеряют. А слишком жёсткая формулировка заставляет отказываться и там, где ответ в контексте есть.",
+      "related": [
+        "rag.citations",
+        "rag.abstention",
+        "rag.context-budget",
+        "llm.system-prompt",
+        "evals.faithfulness"
+      ],
+      "refs": [
+        {
+          "title": "Claude Platform Docs. Reduce hallucinations",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Prompting best practices",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.citations",
+      "module": "rag",
+      "term": "Citations",
+      "termRu": "Ссылки на источники",
+      "level": 2,
+      "what": "Each claim in the answer points to the exact passage that supports it, so a reader or an automatic check can verify it.",
+      "when": "Use them whenever users must trust or audit answers, and as the hook for automatic claim checks and citation-quality metrics.",
+      "cost": "A citation is not proof: models cite passages that do not fully support the claim. Citations written as free text can point to sources that were never in the context, so validate them in code.",
+      "scenario": "Auditors want to check any answer by opening the exact passage behind each sentence. Today the answer just lists three document titles at the end. What do you change?",
+      "example": "In the ALCE benchmark, even the best models lacked complete citation support about half the time on ELI5. Claude's citations API returns the cited text together with its exact location in the source document.",
+      "ru": "У каждого утверждения в ответе – ссылка на конкретный отрывок, который его подтверждает. Тогда ответ можно проверить: глазами или автоматически. Подвох – ссылка ещё не доказательство: модели ссылаются на отрывки, которые утверждение подтверждают лишь частично; в тесте ALCE даже лучшие модели примерно в половине случаев давали неполную опору. Ссылки, которые модель пишет просто текстом, могут указывать на то, чего в контексте не было, поэтому их проверяют кодом или берут из API, где ссылка гарантированно указывает на переданный документ.",
+      "related": [
+        "rag.claim-verification",
+        "rag.grounded-prompt",
+        "rag.chunk-metadata",
+        "evals.citation-precision"
+      ],
+      "refs": [
+        {
+          "title": "Gao et al. (2023). Enabling Large Language Models to Generate Text with Citations",
+          "url": "https://arxiv.org/abs/2305.14627",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Citations",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/citations",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.abstention",
+      "module": "rag",
+      "term": "Abstention",
+      "termRu": "Отказ от ответа",
+      "level": 2,
+      "what": "The system declines to answer, and says so, when the retrieved context does not support an answer.",
+      "when": "Use it wherever a confident wrong answer costs more than no answer: policy, medical, financial and legal questions.",
+      "cost": "Set the bar too high and it refuses questions it could answer. You need a labelled set of unanswerable questions to tune it and to keep both error types in view.",
+      "scenario": "A user asks about a policy that is not in the corpus, and the assistant invents a plausible answer. What behaviour do you add, and how do you test it?",
+      "example": "Track two numbers: how often it declines questions that have no answer in the corpus, and how often it wrongly declines questions that do.",
+      "ru": "Система прямо говорит «не знаю», когда в найденном контексте нет опоры для ответа. Это проектируемое поведение, а не удача: модели дают явное разрешение не отвечать и проверяют его на наборе вопросов без ответа. Ошибок два вида: выдумать ответ там, где его нет, и отказаться там, где он есть. Следить надо за обеими, иначе система станет либо лживой, либо бесполезной.",
+      "refs": [
+        {
+          "title": "Claude Platform Docs. Reduce hallucinations",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Wen et al. (2024). Know Your Limits: A Survey of Abstention in Large Language Models",
+          "url": "https://arxiv.org/abs/2407.18418",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.context-budget",
+      "module": "rag",
+      "term": "Context budget and ordering",
+      "termRu": "Бюджет и порядок контекста",
+      "level": 2,
+      "what": "Deciding how many passages go into the prompt, in what order and in what format, within the tokens you can afford per answer.",
+      "when": "Use it after reranking, when there are more good candidates than room, and whenever answers miss facts that were in the context.",
+      "cost": "More passages raise cost and latency and add distractors, and models use the middle of a long context worse than its start or end. Too few passages drop facts the answer needs.",
+      "scenario": "To be safe, you pass 40 retrieved passages to the model. Answers got slower and more expensive, and the model still misses a fact sitting in passage 20. What do you change?",
+      "example": "Liu et al. (2023) found accuracy highest when the relevant passage sat at the start or end of the input, and lower when it sat in the middle, even for long-context models.",
+      "ru": "Сколько отрывков класть в промпт, в каком порядке и в каком виде, чтобы уложиться в токены на один ответ. Принцип «положим побольше, модель разберётся» не работает: модели хуже используют середину длинного контекста, чем начало и конец, а лишние отрывки отвлекают и стоят денег. Слишком мало – теряются нужные факты. Помогают переранжирование, отбор немногих лучших отрывков и удаление дублей. Число отрывков подбирают замером: у Anthropic из 5, 10 и 20 лучшим оказалось 20, но это их корпус, а не правило.",
+      "related": [
+        "rag.reranker",
+        "rag.mmr",
+        "rag.parent-child-retrieval",
+        "llm.lost-in-the-middle",
+        "llm.context-window"
+      ],
+      "refs": [
+        {
+          "title": "Liu et al. (2023). Lost in the Middle: How Language Models Use Long Contexts",
+          "url": "https://arxiv.org/abs/2307.03172",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Prompting best practices",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic (2024). Introducing Contextual Retrieval",
+          "url": "https://www.anthropic.com/research/contextual-retrieval",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.values-from-tools",
+      "module": "rag",
+      "term": "Exact values from tools, not from the model",
+      "termRu": "Точные значения из инструментов, а не из модели",
+      "level": 3,
+      "what": "Numbers, dates, amounts and statuses in an answer come from a lookup or a calculation done by code – a database query, an API, an interpreter – and the model only explains them.",
+      "when": "Use it wherever a wrong digit matters: fees, doses, limits, balances, deadlines, case status. Text passages go out of date, and models slip on arithmetic even when their reasoning is right.",
+      "cost": "You build and maintain tools with exact contracts, and the model must call them reliably. The answer is only as current and correct as the system of record behind the tool.",
+      "scenario": "A customer asks how much interest they will pay if they repay a loan early. The policy text gives the formula, and the model sometimes gets the arithmetic wrong. How do you make the figure reliable?",
+      "example": "In the PAL paper, Codex wrote programs that a Python interpreter ran, and this beat PaLM-540B with chain-of-thought prompting by about 15 points on GSM8K maths problems.",
+      "ru": "Числа, даты, суммы и статусы в ответе берутся из запроса к базе, вызова API или вычисления в коде, а модель только объясняет результат. Причин две: текст в индексе устаревает, а модель ошибается в арифметике, даже когда рассуждает верно. Это особенно важно там, где ошибка в цифре дорога: тарифы, дозы, лимиты, сроки, статус дела. Цена – инструменты с точными контрактами и надёжный их вызов. И ответ не лучше системы-источника: если ошибка в ней, инструмент её честно передаст.",
+      "related": [
+        "rag.claim-verification",
+        "rag.grounded-prompt",
+        "agents.tool-design",
+        "agents.solver-decides",
+        "llm.tool-calling"
+      ],
+      "refs": [
+        {
+          "title": "Gao et al. (2022). PAL: Program-aided Language Models",
+          "url": "https://arxiv.org/abs/2211.10435",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Tool use with Claude",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/overview",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.claim-verification",
+      "module": "rag",
+      "term": "Claim verification",
+      "termRu": "Проверка утверждений до выдачи",
+      "level": 3,
+      "what": "After drafting an answer, split it into separate claims and check each against the passage it cites – with code where possible, with a judge model otherwise – then remove unsupported claims or hold the answer back.",
+      "when": "Use it where an unsupported sentence is costly: clinical, legal, financial or government answers, or any answer people will act on without opening the sources.",
+      "cost": "It adds model calls and latency, sometimes more than the generation itself. The judge makes its own mistakes, so it needs calibration against human labels, and strict checks raise the refusal rate.",
+      "scenario": "Answers come with sources, but spot checks show that some sentences say more than the cited passage does. Users rarely open the links. What step do you add before an answer is shown?",
+      "example": "RAGAS scores faithfulness by having a model split the answer into statements and check whether the context supports each one; the score is the share of supported statements.",
+      "ru": "Перед выдачей ответ разбивают на отдельные утверждения и каждое сверяют с отрывком, на который оно ссылается: кодом, где можно (числа, даты, названия), и моделью-судьёй, где нельзя. Неподтверждённое убирают или не показывают ответ вовсе. Это та же идея, что метрика верности контексту в RAGAS, только не в отчёте, а в рабочем конвейере. Цена – дополнительные вызовы и задержка, иногда больше, чем сама генерация. Судья тоже ошибается, его калибруют по человеческой разметке, а строгая проверка повышает долю отказов.",
+      "related": [
+        "rag.citations",
+        "rag.values-from-tools",
+        "rag.abstention",
+        "evals.faithfulness",
+        "evals.llm-judge",
+        "evals.judge-calibration",
+        "evals.deterministic-checks"
+      ],
+      "refs": [
+        {
+          "title": "Es et al. (2023). RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+          "url": "https://arxiv.org/html/2309.15217",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Reduce hallucinations",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.multi-hop-retrieval",
+      "module": "rag",
+      "term": "Multi-hop retrieval",
+      "termRu": "Многошаговый поиск",
+      "level": 3,
+      "what": "Answering a question that needs facts from several documents, where the next search depends on what the previous one found, by alternating retrieval with reasoning steps.",
+      "when": "Use it when answers chain facts: first find which policy applies to this contract, then what that policy says. One search with the original question will not find the second fact.",
+      "cost": "Each hop adds latency and another chance to go wrong, and an early mistake steers every later search. You need multi-step questions in the evaluation set to see whether it helps.",
+      "scenario": "A user asks which approval limit applies to the manager of the Perth office. The limit depends on the manager's grade, which sits in a different document from the limits table. Single-shot search finds only one of the two. What do you change?",
+      "example": "IRCoT interleaves retrieval with chain-of-thought steps. On four multi-hop datasets it improved retrieval by up to 21 points and question answering by up to 15 points.",
+      "ru": "Вопрос, ответ на который собирается из нескольких документов, причём второй поиск зависит от того, что нашёл первый. Например: сначала узнать грейд руководителя, потом найти лимит для этого грейда. Один поиск по исходному вопросу второй факт не найдёт: в вопросе нет слов, по которым его искать. Решение – чередовать поиск и рассуждение. Цена – каждый шаг добавляет задержку и шанс ошибиться, а ранняя ошибка уводит все следующие поиски. Без многошаговых вопросов в эталонном наборе не понять, помогает ли это.",
+      "related": [
+        "rag.query-rewriting",
+        "rag.agentic-rag",
+        "rag.graph-rag",
+        "agents.react-pattern"
+      ],
+      "refs": [
+        {
+          "title": "Trivedi et al. (2023). Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions",
+          "url": "https://arxiv.org/abs/2212.10509",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Agentic retrieval overview in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-overview",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.self-rag",
+      "module": "rag",
+      "term": "Self-RAG and corrective RAG",
+      "termRu": "Self-RAG и корректирующий RAG",
+      "level": 3,
+      "what": "Patterns in which the system judges its own retrieval before answering. Self-RAG trains a model to decide when to retrieve and to critique passages and its own output; corrective RAG grades the retrieved documents and acts when they look poor.",
+      "when": "Consider them when retrieval quality varies a lot between questions and wrong answers are costly, after simpler fixes – better chunking, hybrid search, reranking – were measured and fell short.",
+      "cost": "Extra model calls and loops add latency and cost, and the grader can be wrong too. Self-RAG needs a specially trained model, and a web-search fallback may be forbidden for private or regulated data.",
+      "scenario": "For some questions the retrieved passages are off-topic, and the model answers from them anyway. You want the system to notice weak retrieval and react before it writes an answer. What patterns do you consider?",
+      "example": "Corrective RAG adds a light retrieval evaluator whose confidence picks the next action, including extending the search to the web. Self-RAG was trained at 7B and 13B parameters and critiques itself with reflection tokens.",
+      "ru": "Схемы, где система сама оценивает найденное, прежде чем отвечать. Self-RAG – модель, обученная решать, когда искать, и оценивать отрывки и собственный ответ специальными токенами. Корректирующий RAG – отдельный лёгкий оценщик выдачи: если уверенность низкая, система уточняет поиск или идёт в веб. Брать их стоит, когда простое уже измерено и не помогло. Подвох – оценщик тоже ошибается, а лишние вызовы стоят времени и денег. Для закрытых и регулируемых данных уход в открытый веб часто просто запрещён.",
+      "related": [
+        "rag.abstention",
+        "rag.agentic-rag",
+        "rag.claim-verification",
+        "rag.top-k-and-thresholds"
+      ],
+      "refs": [
+        {
+          "title": "Asai et al. (2023). Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+          "url": "https://arxiv.org/abs/2310.11511",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Yan et al. (2024). Corrective Retrieval Augmented Generation",
+          "url": "https://arxiv.org/abs/2401.15884",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.agentic-rag",
+      "module": "rag",
+      "term": "Agentic RAG",
+      "termRu": "Агентный RAG",
+      "level": 3,
+      "what": "The model decides what to search, when and where: it plans sub-queries, calls search tools, reads the results and searches again until it has enough to answer.",
+      "when": "Use it for questions with several parts, follow-ups that depend on the conversation, or several sources – and only after a simple pipeline has been measured and falls short.",
+      "cost": "More model calls mean more latency, cost and run-to-run variance, and the behaviour is harder to test and trace. Loops need step and cost limits, and each extra source widens the access-control surface.",
+      "scenario": "Users ask things like 'compare our leave policy with the new award and list what changes for part-timers'. One search cannot cover it, and the answer needs facts from three sources. How do you structure retrieval?",
+      "example": "As of November 2026, Azure AI Search agentic retrieval has a model split the question into sub-queries, runs them in parallel with semantic reranking, and returns merged results with references and an activity log.",
+      "ru": "Модель сама решает, что, когда и где искать: планирует подзапросы, вызывает поисковые инструменты, читает результаты и ищет снова, пока не наберёт достаточно для ответа. Это сильнее одного поиска на сложных, составных и разговорных вопросах. Цена – больше вызовов, задержка, стоимость и разброс от запуска к запуску; такое поведение труднее тестировать. Нужны лимиты на шаги и деньги и трассировка каждого шага. Правило senior-уровня: сначала простой конвейер и замер, агентность – только когда замер показал, что без неё не обойтись.",
+      "related": [
+        "rag.multi-hop-retrieval",
+        "rag.query-rewriting",
+        "rag.self-rag",
+        "agents.agent-loop",
+        "agents.workflow-vs-agent",
+        "agents.step-and-cost-budgets"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Agentic retrieval overview in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/agentic-retrieval-overview",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Singh et al. (2025). Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG",
+          "url": "https://arxiv.org/abs/2501.09136",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic (2024). Building effective agents",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.graph-rag",
+      "module": "rag",
+      "term": "GraphRAG",
+      "termRu": "GraphRAG (ответы по графу знаний)",
+      "level": 3,
+      "what": "A model extracts entities and relationships from the corpus into a knowledge graph, groups related entities into communities and writes a summary of each. Questions are answered from these summaries and from graph neighbourhoods.",
+      "when": "Use it for questions about a whole corpus – main themes, issues that recur across thousands of reports – or for linking facts through shared entities, where top-k passage retrieval returns fragments.",
+      "cost": "Indexing runs a model over the whole corpus, which is expensive, and the index must be refreshed – rerun or updated – as content changes. Extraction errors become wrong edges in the graph, and it adds little for simple lookups.",
+      "scenario": "Analysts ask 'what are the main themes across this year's 4,000 incident reports?'. Retrieving the ten best passages gives a few anecdotes, not an overview. What approach fits?",
+      "example": "Edge et al. (2024) tested global questions over datasets of about one million tokens and got more comprehensive and diverse answers than a conventional RAG baseline. The project's guide warns that indexing can use a lot of model resources.",
+      "ru": "Модель вытаскивает из корпуса сущности и связи, строит граф знаний, группирует связанные сущности в сообщества и пишет по каждому сводку. Ответы собираются из этих сводок и окрестностей в графе. Сильная сторона – вопросы обо всём корпусе сразу («какие главные темы?») и связи через общие сущности: обычный поиск top-k на такие вопросы отдаёт обрывки. Цена – индексация гоняет модель по всему корпусу, а при изменениях индекс надо освежать: строить заново или обновлять отдельной командой. Ошибки извлечения становятся ложными связями. Для простых справочных вопросов выигрыша почти нет.",
+      "related": [
+        "rag.multi-hop-retrieval",
+        "rag.agentic-rag"
+      ],
+      "refs": [
+        {
+          "title": "Edge et al. (2024). From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+          "url": "https://arxiv.org/abs/2404.16130",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft GraphRAG documentation. Welcome to GraphRAG",
+          "url": "https://microsoft.github.io/graphrag/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft GraphRAG documentation. Getting started",
+          "url": "https://microsoft.github.io/graphrag/get_started/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft GraphRAG documentation. CLI",
+          "url": "https://microsoft.github.io/graphrag/cli/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.stale-index",
+      "module": "rag",
+      "term": "Stale index",
+      "termRu": "Устаревший индекс",
+      "level": 2,
+      "what": "The index lags behind its sources: documents were changed, withdrawn or had their permissions revoked, but retrieval still returns the old chunks.",
+      "when": "Watch for it in any corpus that changes. Set a freshness target per source, such as 'withdrawn documents gone within an hour', and measure the actual lag.",
+      "cost": "Freshness costs compute: frequent syncs or streaming pipelines. Some sources do not report deletions, and permission changes can reach the index on a slower schedule than content changes.",
+      "scenario": "A policy was updated on Monday. On Wednesday the assistant still quotes the old wording, and its citations point to the old version. What do you check first?",
+      "example": "As of November 2026, Azure AI Search indexers poll at most every 5 minutes and ADLS permission snapshots refresh about daily; Databricks continuous sync updates within seconds but costs more.",
+      "ru": "Индекс отстаёт от источников: документ изменили, отозвали или закрыли к нему доступ, а поиск всё ещё отдаёт старые куски. Это не авария, а постоянное свойство: между изменением и индексом всегда есть задержка. Поэтому её задают целью («отозванное исчезает за час») и измеряют. Отдельный подвох – права: их изменения доходят до индекса по своему расписанию, часто медленнее, чем изменения текста, и Microsoft прямо пишет, что мгновенного отзыва нет. Это надо знать и проверять тестом с пользователем, у которого доступ отобрали.",
+      "related": [
+        "rag.incremental-indexing",
+        "rag.index-versioning",
+        "rag.permission-aware-retrieval",
+        "rag.answer-cache"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Schedule indexer execution in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/search-howto-schedule-indexers",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Document-level access control in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Databricks documentation. Create AI Search endpoints and indexes",
+          "url": "https://docs.databricks.com/aws/en/vector-search/create-vector-search",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.answer-cache",
+      "module": "rag",
+      "term": "Answer and semantic cache",
+      "termRu": "Кэш ответов и семантический кэш",
+      "level": 3,
+      "what": "Storing answers, or retrieval results, so that a repeated question skips the pipeline. An exact cache matches the same text; a semantic cache matches questions of similar meaning by comparing their embeddings.",
+      "when": "Use it when many users ask the same questions and the answers change slowly. Cache retrieval results rather than final answers when answers depend on who is asking.",
+      "cost": "A cached answer can outlive the document or the permission it came from, so key entries by index version and access scope, and let them expire. A loose similarity threshold serves an answer to a different question.",
+      "scenario": "Thousands of staff ask the same twenty questions about leave every week, and each answer costs a full retrieval and generation. How do you cut cost and latency without serving stale or wrong answers?",
+      "example": "The GPTCache paper reports responses 2 to 10 times faster on a cache hit. Azure API Management's semantic cache policy takes a similarity threshold and can partition entries, for example by subscription.",
+      "ru": "Сохраняем ответ или результат поиска, чтобы повторный вопрос не проходил весь конвейер. Точный кэш ловит тот же текст, семантический – вопросы, близкие по смыслу. Окупается, когда вопросы повторяются, а ответы меняются редко. Подвохи: ответ в кэше переживает документ и права, из которых он собран, поэтому ключ включает версию индекса и область доступа, а записи истекают. Слишком мягкий порог близости отдаёт ответ на другой вопрос. Microsoft прямо предупреждает: смена модели или индекса сама кэш приложения не сбрасывает.",
+      "related": [
+        "serving.response-cache",
+        "rag.stale-index",
+        "rag.index-versioning",
+        "rag.permission-aware-retrieval"
+      ],
+      "refs": [
+        {
+          "title": "Bang (2023). GPTCache: An Open-Source Semantic Cache for LLM Applications Enabling Faster Answers and Cost Savings",
+          "url": "https://aclanthology.org/2023.nlposs-1.24/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Enable semantic caching for LLM APIs in Azure API Management",
+          "url": "https://learn.microsoft.com/en-us/azure/api-management/azure-openai-enable-semantic-caching",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Embedding model migration best practices in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-migrate-embedding-models",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.index-versioning",
+      "module": "rag",
+      "term": "Index versioning and rollback",
+      "termRu": "Версии индекса и откат",
+      "level": 3,
+      "what": "Building each new index version side by side – new chunking, new embedding model, new parser – and switching traffic with an alias or a configuration pointer, while keeping the old version for rollback.",
+      "when": "Use it for any change that alters every chunk or vector, such as a new embedding model, chunking rule or schema. It also lets you reproduce what the system answered on a given date.",
+      "cost": "During the overlap you pay for two indexes and dual ingestion, and both must receive updates and deletions. Caches, traces and logs must record which version served each answer.",
+      "scenario": "You want to move to a better model for vectors. Rebuilding the corpus takes two days, old and new vectors cannot be mixed, and users must not notice the switch or lose answers if it goes wrong. How do you roll it out?",
+      "example": "As of November 2026, an Azure AI Search index alias maps to exactly one index; updating it moves traffic, but the change can take up to 10 seconds to spread, so wait at least that long before deleting the old index.",
+      "ru": "Новую версию индекса (другое разбиение, другая модель эмбеддингов, другой разбор) строят рядом со старой и переключают трафик псевдонимом или указателем в конфигурации, а старую держат для отката. Так меняют всё, что затрагивает каждый кусок или вектор. Бонус – воспроизводимость: можно показать, на какой версии индекса был дан ответ месяц назад. Цена – на время перехода два индекса и двойная загрузка, причём обновления и удаления должны приходить в оба. Кэши, трассы и журналы обязаны записывать, какая версия ответила.",
+      "related": [
+        "rag.incremental-indexing",
+        "rag.embedding-model",
+        "rag.answer-cache",
+        "platform.rollback",
+        "ml-coding.versioned-index-swap"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Create an index alias in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/search-how-to-alias",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Embedding model migration best practices in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-migrate-embedding-models",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag.rag-frameworks",
+      "module": "rag",
+      "term": "RAG frameworks (LangChain, LlamaIndex, Haystack)",
+      "termRu": "Каркасы для RAG",
+      "level": 1,
+      "what": "Libraries that give ready parts for RAG – document loaders, splitters, retrievers, model clients – and ways to chain them into pipelines or agents.",
+      "when": "Use one to prototype quickly or to get many integrations for free. Keep it in production only when its abstractions match your pipeline and the team can debug through them.",
+      "cost": "Abstractions can hide the prompts and retrieval steps you need to see to debug and evaluate. Pin versions and keep evaluation, access control and core prompts in your own code, so an upgrade cannot change them silently.",
+      "scenario": "A team built a prototype in a week with a popular library. Now nobody can tell which prompt reaches the model or why a passage was retrieved, and an upgrade broke the retriever. What do you advise?",
+      "example": "As of November 2026, LangChain builds its agents on LangGraph, LlamaIndex calls itself a toolkit for building agents over your data, and Haystack 3.5 composes pipelines from reusable components.",
+      "ru": "Библиотеки с готовыми деталями для RAG: загрузчики документов, нарезка, поисковики, клиенты моделей и способы собрать их в конвейер или агента. Они хороши для быстрого прототипа и интеграций «из коробки». Подвох – абстракции прячут промпты и шаги поиска, а именно их надо видеть, чтобы отлаживать и оценивать систему; Anthropic прямо называет неверные догадки о том, что внутри каркаса, частой причиной ошибок. Практика: фиксировать версии, а оценку, права доступа и ключевые промпты держать в своём коде.",
+      "related": [
+        "rag.pipeline",
+        "agents.workflow-vs-agent",
+        "agents.langgraph-state-graph"
+      ],
+      "refs": [
+        {
+          "title": "LangChain documentation. LangChain overview",
+          "url": "https://docs.langchain.com/oss/python/langchain/overview",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "LlamaIndex documentation. LlamaIndex Framework",
+          "url": "https://developers.llamaindex.ai/python/framework/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Haystack documentation. Introduction to Haystack",
+          "url": "https://docs.haystack.deepset.ai/docs/intro",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic (2024). Building effective agents",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    }
+  ]
+}

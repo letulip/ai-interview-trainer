@@ -1,0 +1,132 @@
+{
+  "module": "delivery",
+  "questions": [
+    {
+      "id": "au55.q07",
+      "module": "delivery",
+      "source": {
+        "id": "au55",
+        "ref": "Q07"
+      },
+      "evidence": "reported",
+      "kind": "behavioural",
+      "minutes": 5,
+      "question": "How do you use generative and agentic AI tools in your current work?",
+      "questionRu": "Как ты используешь генеративные и агентные ИИ-инструменты в текущей работе?",
+      "employerType": "startup",
+      "employer": "Relevance AI",
+      "role": "Senior Software Engineer",
+      "year": 2025,
+      "hub": "sydney",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q13",
+      "module": "delivery",
+      "source": {
+        "id": "au55",
+        "ref": "Q13"
+      },
+      "evidence": "reported",
+      "kind": "case",
+      "minutes": 10,
+      "question": "A support ticketing system is clogged with redundant tickets. How would you use AI workflow techniques to fix it?",
+      "questionRu": "Система поддержки завалена повторяющимися тикетами. Как исправить это с помощью ИИ-конвейера?",
+      "employerType": "enterprise",
+      "employer": "First Focus",
+      "role": "Graduate AI Engineer",
+      "year": 2025,
+      "hub": "melbourne",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q19",
+      "module": "delivery",
+      "source": {
+        "id": "au55",
+        "ref": "Q19"
+      },
+      "evidence": "vendor",
+      "kind": "behavioural",
+      "minutes": 5,
+      "question": "Tell me about an AI system you built that failed in production: what failed, how you found out, what you changed, and how you would justify the design today.",
+      "questionRu": "Расскажи про ИИ-систему, которую ты построил и которая сломалась в проде: что сломалось, как ты это обнаружил, что изменил и как защитишь архитектуру сейчас.",
+      "employerType": "any",
+      "employer": "Brisbane AI engineering client panels (via a recruiter)",
+      "year": 2026,
+      "hub": "brisbane",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q32",
+      "module": "delivery",
+      "source": {
+        "id": "au55",
+        "ref": "Q32"
+      },
+      "evidence": "posting",
+      "kind": "case",
+      "minutes": 10,
+      "question": "An industry partner hands you a research prototype that works in a notebook. You have eight weeks to turn it into a demonstrator they can trial. How do you run the project?",
+      "questionRu": "Отраслевой партнёр приносит исследовательский прототип, который работает в ноутбуке. За восемь недель из него нужно сделать демонстратор для пробной эксплуатации. Как ты ведёшь проект?",
+      "employerType": "government",
+      "employer": "Australian Institute for Machine Learning (AIML)",
+      "role": "Machine Learning Engineer",
+      "year": 2026,
+      "hub": "adelaide",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q33",
+      "module": "delivery",
+      "source": {
+        "id": "au55",
+        "ref": "Q33"
+      },
+      "evidence": "posting",
+      "kind": "case",
+      "minutes": 10,
+      "question": "Your product needs entity extraction and summarisation over multilingual open-source intelligence. How do you choose between building in-house and integrating a third-party model, and how do you integrate it safely?",
+      "questionRu": "Продукту нужны извлечение сущностей и суммаризация по многоязычным открытым источникам. Как выбрать между своей разработкой и сторонней моделью и как безопасно её встроить?",
+      "employerType": "product",
+      "employer": "Fivecast",
+      "role": "Senior Software Engineer, AI Integration",
+      "year": 2026,
+      "hub": "adelaide",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q37",
+      "module": "delivery",
+      "source": {
+        "id": "au55",
+        "ref": "Q37"
+      },
+      "evidence": "posting",
+      "kind": "behavioural",
+      "minutes": 5,
+      "question": "You join a team of non-technical colleagues as their AI engineer. What do you do in your first 90 days?",
+      "questionRu": "Ты приходишь ИИ-инженером в команду без технического бэкграунда. Что ты делаешь в первые 90 дней?",
+      "employerType": "government",
+      "employer": "Lot Fourteen",
+      "hub": "adelaide",
+      "reconstructed": true,
+      "noteRu": "Формулировка восстановлена по названию карточки в оглавлении превью гайда («Your first 90 days in a non-technical team»): текста вопроса в открытом доступе нет, у автора он может быть другим. Метка «выведен из вакансии» получена из подсчёта меток в посте автора, в превью её не видно.",
+      "status": "stub"
+    },
+    {
+      "id": "own.fde-discovery",
+      "module": "delivery",
+      "source": {
+        "id": "own"
+      },
+      "evidence": "own",
+      "kind": "case",
+      "minutes": 10,
+      "question": "A customer asks for 'an AI agent' but cannot say what problem it should solve. How do you run discovery and scope a first pilot?",
+      "questionRu": "Заказчик просит «ИИ-агента», но не может сказать, какую задачу тот должен решать. Как ты проводишь выяснение задачи и очерчиваешь первый пилот?",
+      "employerType": "any",
+      "status": "stub"
+    }
+  ]
+}

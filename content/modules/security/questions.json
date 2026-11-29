@@ -1,0 +1,735 @@
+{
+  "module": "security",
+  "questions": [
+    {
+      "id": "au55.q25",
+      "module": "security",
+      "source": {
+        "id": "au55",
+        "ref": "Q25"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 20,
+      "question": "Agents on your platform will call enterprise systems. Design secure tool use: authentication, authorisation, secrets, data privacy and risk controls.",
+      "questionRu": "Агенты на твоей платформе будут вызывать корпоративные системы. Спроектируй безопасный вызов инструментов: аутентификация, авторизация, секреты, приватность данных и контроль рисков.",
+      "employerType": "enterprise",
+      "employer": "Fortescue",
+      "role": "AI Engineer, Data and AI Platform",
+      "year": 2026,
+      "hub": "perth",
+      "clarify": [
+        "Which systems will the agents touch, and which actions write data or cannot be undone?",
+        "Do agents act for a signed-in user, run in the background, or both?",
+        "What kinds of data flow through the tools: personal, commercial, operational?",
+        "Which identity provider and secrets store does the platform already use?",
+        "Who owns each tool, and who approves new tools for the platform?"
+      ],
+      "outline": [
+        {
+          "beat": "Requirements and targets",
+          "say": "I start by sorting tools by risk: what only reads, what proposes, and what writes or cannot be undone. Then I set targets: every call carries an identity, no secret ever enters a prompt, every write traces back to an approver, and any agent can be switched off quickly."
+        },
+        {
+          "beat": "Tool registry",
+          "say": "Each tool is registered with an owner, a typed schema and a risk tier. An agent gets only the tools its task needs, and generic tools such as shell access or fetching any URL are not on the list."
+        },
+        {
+          "beat": "Authentication",
+          "say": "Each agent is its own principal with its own credentials. When it acts for a person, it exchanges the user's token for a short-lived token scoped to one downstream system, so that system sees the real user."
+        },
+        {
+          "beat": "Authorisation",
+          "say": "The tool server checks every call itself: the token's audience, the user's rights and the agent's task scope, and it allows only what both permit. The model never decides who may do what."
+        },
+        {
+          "beat": "Secrets",
+          "say": "Credentials stay in the secrets manager and are injected into the tool's code at call time, never into the prompt or the tool description. They are short-lived, so an incident means revoking a path, not hunting through config files."
+        },
+        {
+          "beat": "Approvals",
+          "say": "Irreversible actions pause for a person. The approval shows the exact parameters from the request, it is single-use and expires, and the executor checks that what runs matches what was approved."
+        },
+        {
+          "beat": "Data privacy",
+          "say": "Retrieval enforces the user's own permissions, personal data is masked before it reaches an outside model, and traces keep message content off by default, with short retention and narrow access."
+        },
+        {
+          "beat": "Injection risk",
+          "say": "Tool results and documents are untrusted input. I keep private data, untrusted content and an outbound channel from meeting in one agent, and network egress goes through an allow-listed proxy."
+        },
+        {
+          "beat": "Trade-offs",
+          "say": "Delegated tokens and approvals add friction, and some systems do not support delegation. For those I use a narrow service identity with an explicit allow-list, and I accept slower flows for high-risk writes."
+        },
+        {
+          "beat": "Operations",
+          "say": "An audit log records identity, tool, arguments, approver and outcome. Rate limits and step budgets cap runaway agents, injection tests run in CI, and a kill switch revokes an agent's credentials at once."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Sorts tools by risk and asks which actions write data or cannot be undone"
+        },
+        {
+          "id": "b",
+          "text": "The agent acts with the user's delegated, task-scoped identity, not a shared service account"
+        },
+        {
+          "id": "c",
+          "text": "The tool server enforces authorisation; the model and the prompt do not"
+        },
+        {
+          "id": "d",
+          "text": "Least privilege: a per-task tool allow-list and narrow scopes"
+        },
+        {
+          "id": "e",
+          "text": "Secrets come from a vault at call time, are short-lived and never enter prompts"
+        },
+        {
+          "id": "f",
+          "text": "Human approval for high-impact actions, bound to the exact parameters"
+        },
+        {
+          "id": "g",
+          "text": "Treats tool results and documents as untrusted and names indirect injection"
+        },
+        {
+          "id": "h",
+          "text": "Masks personal data in prompts, traces and logs"
+        },
+        {
+          "id": "i",
+          "text": "An audit log covering identity, arguments, approver and outcome"
+        },
+        {
+          "id": "j",
+          "text": "Rate limits, step budgets and a kill switch"
+        }
+      ],
+      "commonMisses": [
+        "Relying on the system prompt to stop the agent misusing its tools.",
+        "Using one powerful service account for everyone, so the agent can reach more than the user can.",
+        "An approval step that shows the model's summary instead of the exact parameters.",
+        "Forgetting that tool results can carry injected instructions."
+      ],
+      "followUps": [
+        "A downstream system cannot accept delegated tokens. What do you do?",
+        "Users approve twenty actions a day and start clicking yes without reading. How do you fix that?",
+        "An agent must run overnight with no user present. Whose identity does it use?",
+        "Someone proposes connecting a third-party MCP server. What do you check first?",
+        "How do you show an auditor that a specific action was approved by a person?"
+      ],
+      "ru": "Проверяют, понимаешь ли ты, что безопасность агента живёт в платформе и инструментах, а не в промпте. Сильный ответ строится вокруг личности: агент действует с правами пользователя, суженными под задачу, а сервер инструмента сам проверяет и токен, и права. Дальше идут секреты из хранилища, одобрение необратимых действий с привязкой к параметрам, маскирование персональных данных и журнал. Сыплются обычно на трёх вещах: общая сервисная учётная запись «для простоты», ключи в промпте и забытая непрямая инъекция через ответы инструментов. Хорошо звучит ссылка на ISM: права инструмента – пересечение прав пользователя и прав агента на задачу.",
+      "concepts": [
+        "security.least-privilege",
+        "security.delegated-identity",
+        "security.secrets-handling",
+        "security.approval-binding",
+        "security.security-audit-log",
+        "security.pii-redaction",
+        "security.indirect-prompt-injection",
+        "security.lethal-trifecta",
+        "security.egress-control",
+        "security.unbounded-consumption",
+        "agents.risk-tiers",
+        "agents.human-approval",
+        "agents.mcp-authorization",
+        "agents.kill-switch",
+        "platform.tool-registry"
+      ],
+      "refs": [
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Authorization",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Model Context Protocol (2026-07-28). Security Best Practices",
+          "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM06:2025 Excessive Agency",
+          "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "IETF RFC 8693 (2020). OAuth 2.0 Token Exchange",
+          "url": "https://www.rfc-editor.org/rfc/rfc8693.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "ASD's ACSC, CISA, NSA and partners (2026). Careful adoption of agentic AI services",
+          "url": "https://www.cyber.gov.au/publication/careful-adoption-of-agentic-ai-services",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Same guidance as a PDF from NCSC-NZ: https://www.ncsc.govt.nz/assets/guidance/Documents/Careful-adoption-of-agentic-AI-services_FINAL.pdf"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. Top 10 for Agentic Applications 2026",
+          "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "au55.q34",
+      "module": "security",
+      "source": {
+        "id": "au55",
+        "ref": "Q34"
+      },
+      "evidence": "posting",
+      "kind": "case",
+      "minutes": 10,
+      "question": "A team proposes an LLM assistant for Defence users and you are the reviewer. What do you check before calling it fit for a Defence environment?",
+      "questionRu": "Команда предлагает LLM-ассистента для пользователей из Минобороны, ты – рецензент. Что ты проверяешь, прежде чем признать его пригодным для оборонной среды?",
+      "employerType": "government",
+      "employer": "Swordfish Computing",
+      "role": "AI/ML Lead",
+      "year": 2026,
+      "hub": "adelaide",
+      "clarify": [
+        "What classification will the data and the system carry, and which network will it run on?",
+        "Is the model hosted by a vendor, in a cloud service, or on Defence infrastructure?",
+        "What will users decide with its output, and can it take any actions or only answer?",
+        "Who is the authorising officer, and has a security assessment been planned?"
+      ],
+      "outline": [
+        {
+          "beat": "Frame",
+          "say": "I review it as a system that needs an authorisation to operate, plus the risks that are specific to LLMs. My answer will be a decision with conditions, not a yes or no."
+        },
+        {
+          "beat": "Purpose and accountability",
+          "say": "What task it supports, who owns it after the pilot, and where a person stays responsible for each decision it informs. An assistant with no owner and no support plan fails the review on that alone."
+        },
+        {
+          "beat": "Data and classification",
+          "say": "Which classification each data source carries, where prompts, retrieved text and logs are stored, and whether every component, including any hosted model, is approved for that level. Nothing should leave the boundary for a service that is not."
+        },
+        {
+          "beat": "Supply chain",
+          "say": "Where the model comes from, under which licence, with verified hashes and a non-executable weight format. I ask for an SBOM for the stack and check the supplier against Australian Government directions on foreign influence and banned products."
+        },
+        {
+          "beat": "Running disconnected",
+          "say": "Whether it works with no internet: no calls home for telemetry, licences or updates, and a defined, logged path for bringing in new models."
+        },
+        {
+          "beat": "LLM-specific controls",
+          "say": "Least privilege for any tools, retrieved content treated as untrusted, the user's own permissions enforced in retrieval, rate limits, and central logs of prompts, tool calls and outputs."
+        },
+        {
+          "beat": "Assurance evidence",
+          "say": "Evaluation on Defence-like tasks with thresholds agreed in advance, an independent red team for injection and data leakage, and a security control assessment against the ISM by the organisation's own or IRAP assessors who hold suitable clearances. For TOP SECRET systems the ISM names ASD assessors or their delegates instead."
+        },
+        {
+          "beat": "People",
+          "say": "Users know what it is for and what it is not for, answers show their sources, and training covers over-reliance on the tool."
+        },
+        {
+          "beat": "Decision",
+          "say": "I recommend authorisation with conditions: a limited scope or data set, an expiry date, named owners, monitoring, and a re-assessment trigger after major changes. The authorising officer makes the final call."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Asks the data classification and the network the system will run on"
+        },
+        {
+          "id": "b",
+          "text": "Checks that every component, including any hosted model, is approved for that level"
+        },
+        {
+          "id": "c",
+          "text": "Checks model origin: supplier, licence, verified weights, safe weight format"
+        },
+        {
+          "id": "d",
+          "text": "Checks that the system runs with no internet access, and how updates come in"
+        },
+        {
+          "id": "e",
+          "text": "Names LLM risks: indirect injection, data leakage, tool permissions"
+        },
+        {
+          "id": "f",
+          "text": "Asks for independent red-teaming and repeatable evaluation evidence"
+        },
+        {
+          "id": "g",
+          "text": "Checks central logging of prompts, tool calls and outputs"
+        },
+        {
+          "id": "h",
+          "text": "Checks accountability: an owner, a responsible human and ongoing support"
+        },
+        {
+          "id": "i",
+          "text": "Frames the review against the ISM and an authorisation to operate"
+        },
+        {
+          "id": "j",
+          "text": "Ends with approval under conditions, not a plain yes or no"
+        }
+      ],
+      "commonMisses": [
+        "Talking only about model accuracy and forgetting classification, supply chain and authorisation.",
+        "Assuming a popular cloud model service is acceptable without checking what level it is assessed for.",
+        "Giving a flat yes or no instead of conditions, owners and a review date."
+      ],
+      "followUps": [
+        "The best-scoring model comes from a supplier the client is uneasy about. How do you handle it?",
+        "The team says red-teaming can happen after go-live. What do you say?",
+        "What would make you recommend refusing authorisation outright?",
+        "How does your review change if the system moves from PROTECTED to SECRET?"
+      ],
+      "ru": "Это вопрос не про модель, а про допуск системы к работе. Проверяют, мыслишь ли ты как рецензент по ISM: какой гриф у данных и сети, разрешён ли каждый компонент для этого уровня, откуда модель и можно ли ей доверять, работает ли система без интернета, как её проверяли и кто за неё отвечает. Сильный ответ заканчивается не «да» или «нет», а решением с условиями: сузить данные или функции, поставить срок, назвать владельцев, включить мониторинг и повторную оценку. ISM прямо допускает разрешение на работу с ограничениями и сроком, а решение принимает уполномоченное лицо, не рецензент. Правила грифов и допусков разобраны в модуле au-rules; придумывать их на интервью не надо, лучше сказать, что сверишься с ISM и PSPF.",
+      "concepts": [
+        "security.model-provenance",
+        "security.safe-weight-formats",
+        "security.air-gapped-delivery",
+        "security.red-teaming",
+        "security.security-audit-log",
+        "security.indirect-prompt-injection",
+        "security.least-privilege",
+        "security.owasp-llm-top-10",
+        "au-rules.security-classifications",
+        "au-rules.ism-and-irap",
+        "au-rules.security-clearances",
+        "evals.verification-vs-validation",
+        "evals.acceptance-thresholds"
+      ],
+      "refs": [
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Using the cyber security framework",
+          "url": "https://www.cyber.gov.au/ism/2026-09/using-the-cyber-security-framework",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "ASD's ACSC, CISA, NSA and partners (2026). Careful adoption of agentic AI services",
+          "url": "https://www.cyber.gov.au/publication/careful-adoption-of-agentic-ai-services",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Same guidance as a PDF from NCSC-NZ: https://www.ncsc.govt.nz/assets/guidance/Documents/Careful-adoption-of-agentic-AI-services_FINAL.pdf"
+        },
+        {
+          "title": "ASD's ACSC, NSA and partners (2024). Deploying AI systems securely",
+          "url": "https://www.cyber.gov.au/publication/deploying-ai-systems-securely",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Same guidance as a PDF from NCSC-NZ: https://www.ncsc.govt.nz/assets/guidance/Documents/csi-deploying-ai-systems-securely.pdf"
+        },
+        {
+          "title": "Department of Home Affairs. Protective Security Directions under the PSPF",
+          "url": "https://www.protectivesecurity.gov.au/protective-security-directions-under-pspf",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. The list gives direction numbers only; details are on the per-direction pages of the same site."
+        },
+        {
+          "title": "Department of Home Affairs. PSPF Direction 001-2025 on DeepSeek Products, Applications and Web Services",
+          "url": "https://www.protectivesecurity.gov.au/publications-library/direction-001-2025-deepseek-products-applications-and-web-services",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out."
+        },
+        {
+          "title": "Department of Home Affairs. PSPF Direction 001-2024 Managing Foreign Ownership, Control or Influence Risks in Technology Assets",
+          "url": "https://www.protectivesecurity.gov.au/publications-library/direction-001-2024-managing-foreign-ownership-control-or-influence-risks-technology-assets",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "au55.q35",
+      "module": "security",
+      "source": {
+        "id": "au55",
+        "ref": "Q35"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 20,
+      "question": "Build a DevSecOps pipeline for LLM applications that live inside an air-gapped Defence network.",
+      "questionRu": "Построй DevSecOps-конвейер для LLM-приложений внутри изолированной от интернета сети Минобороны.",
+      "employerType": "government",
+      "employer": "Defence client",
+      "role": "AI DevSecOps Engineer",
+      "year": 2026,
+      "hub": "adelaide",
+      "clarify": [
+        "What classification is the network, and what is the approved transfer path in: a cross domain solution, removable media, or both?",
+        "Which artefacts must come in: base images, Python packages, model weights, datasets, evaluation sets?",
+        "Is there a connected low-side environment where we can build and test?",
+        "How often must models and libraries be updated, and who approves each transfer?",
+        "What runs on the high side: Kubernetes, GPUs, an existing registry?"
+      ],
+      "outline": [
+        {
+          "beat": "Goals",
+          "say": "Every artefact on the high side is known, verified and rebuildable. Nothing reaches the internet. An update moves from request to production in a predictable time, with a full record of who approved it."
+        },
+        {
+          "beat": "Low-side intake",
+          "say": "On the connected side I mirror only approved sources: packages pinned with hashes, base images by digest, and models in safetensors from vetted publishers. Each artefact is scanned, gets an SBOM, and is signed with build provenance."
+        },
+        {
+          "beat": "Transfer",
+          "say": "Bundles cross through the approved path. On import they are scanned again for malicious and active content, signatures and hashes are checked, anything that fails is quarantined, and every transfer is logged with its approver."
+        },
+        {
+          "beat": "Internal registries",
+          "say": "Internal mirrors for packages, images and models are the only sources builds may use. They act as the authoritative source and keep signatures and SBOMs next to each artefact."
+        },
+        {
+          "beat": "Build and test",
+          "say": "Pipelines have no outbound network, dependencies are pinned and builds are reproducible. Stages run secret scanning, static and composition analysis and unit tests, then LLM evaluations and injection tests against frozen sets as a release gate."
+        },
+        {
+          "beat": "Deploy",
+          "say": "The pipeline signs each image, and an admission controller with an offline trust root admits only signed images. Runtime egress is denied by default."
+        },
+        {
+          "beat": "Model specifics",
+          "say": "Weights load only from the internal registry in a non-executable format, and libraries run in offline mode so nothing tries to call home. Prompts, models and indexes are versioned so any answer can be traced."
+        },
+        {
+          "beat": "Trade-offs",
+          "say": "The high side lags the outside world. I batch routine transfers on a schedule and keep an urgent path for security fixes with extra approval."
+        },
+        {
+          "beat": "Operations",
+          "say": "Transfers, builds, deployments and tool calls go to central logs. Rollback means redeploying the last signed release, and drift and abuse are monitored like any other service."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Asks the classification and the approved transfer path into the network"
+        },
+        {
+          "id": "b",
+          "text": "Builds, scans and signs artefacts on a connected low side before transfer"
+        },
+        {
+          "id": "c",
+          "text": "Verifies signatures and hashes again on import, with scanning and quarantine"
+        },
+        {
+          "id": "d",
+          "text": "Internal registries are the only source, and builds have no internet access"
+        },
+        {
+          "id": "e",
+          "text": "Pinned dependencies, SBOMs and reproducible builds"
+        },
+        {
+          "id": "f",
+          "text": "Models in a non-executable weight format with verified origin"
+        },
+        {
+          "id": "g",
+          "text": "LLM evaluation and injection tests as a release gate"
+        },
+        {
+          "id": "h",
+          "text": "Image signing plus admission control with an offline trust root"
+        },
+        {
+          "id": "i",
+          "text": "Every transfer and deployment is logged with an approver"
+        },
+        {
+          "id": "j",
+          "text": "Names the cost: update lag, and an urgent-patch path"
+        }
+      ],
+      "commonMisses": [
+        "Designing a normal cloud pipeline and adding 'no internet' at the end.",
+        "Forgetting that ML libraries try to download models or send telemetry at run time.",
+        "Trusting an artefact because it was signed on the low side, without checking again on import."
+      ],
+      "followUps": [
+        "A critical vulnerability lands in a core library on a Friday. How quickly can you patch, and how?",
+        "How do you evaluate a new model version on the high side when the test data cannot leave?",
+        "Data scientists want notebooks with pip install. What do you give them?",
+        "Who holds the signing keys, and how are they protected?"
+      ],
+      "ru": "Проверяют, понимаешь ли ты, что в изолированной сети главная задача – доверие к каждому артефакту, а не скорость. Сильный ответ строит конвейер вокруг цепочки: собрать и проверить снаружи, перенести по утверждённому пути, проверить ещё раз при ввозе, раздавать только из внутренних реестров, допускать к запуску только подписанное. Для LLM добавляются свои пункты: веса в неисполняемом формате, офлайн-режим библиотек, оценка и тесты на инъекции как условие выпуска. ISM требует сканировать ввозимое, вести журналы передач, закреплять зависимости и проверять подписи – на это можно ссылаться. Сыплются, когда рисуют обычный облачный CI и в конце дописывают «без интернета».",
+      "concepts": [
+        "security.air-gapped-delivery",
+        "security.sbom-and-signing",
+        "security.safe-weight-formats",
+        "security.model-provenance",
+        "security.admission-control",
+        "security.injection-tests-in-ci",
+        "security.egress-control",
+        "security.security-audit-log",
+        "security.secrets-handling",
+        "evals.ci-gate",
+        "platform.eval-in-pipeline",
+        "platform.rollback",
+        "au-rules.ism-and-irap"
+      ],
+      "refs": [
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for data transfers",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-data-transfers",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for gateways",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-gateways",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "SLSA v1.2. Build Track: Basics",
+          "url": "https://slsa.dev/spec/v1.2/build-track-basics",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Sigstore documentation. Policy Controller overview",
+          "url": "https://docs.sigstore.dev/policy-controller/overview/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Hugging Face Hub documentation. Environment variables",
+          "url": "https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "pip documentation. Secure installs",
+          "url": "https://pip.pypa.io/en/stable/topics/secure-installs/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "ASD's ACSC, NSA and partners (2024). Deploying AI systems securely",
+          "url": "https://www.cyber.gov.au/publication/deploying-ai-systems-securely",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Same guidance as a PDF from NCSC-NZ: https://www.ncsc.govt.nz/assets/guidance/Documents/csi-deploying-ai-systems-securely.pdf"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "au55.q51",
+      "module": "security",
+      "source": {
+        "id": "au55",
+        "ref": "Q51"
+      },
+      "evidence": "posting",
+      "kind": "concept",
+      "minutes": 10,
+      "question": "How do you defend an LLM application against prompt injection – above all the indirect kind that arrives in documents, emails and tool outputs?",
+      "questionRu": "Как защитить LLM-приложение от prompt injection – прежде всего непрямой, которая приходит в документах, письмах и ответах инструментов?",
+      "employerType": "any",
+      "employer": "Core question (every hub)",
+      "hub": "core",
+      "clarify": [
+        "Does the application only answer questions, or can it call tools and take actions?",
+        "What private data can it see, and is there any way for data to leave: links, images, web requests, email?",
+        "Where does untrusted content come in: the web, email, uploads, other teams' tools?"
+      ],
+      "outline": [
+        {
+          "beat": "Core claim",
+          "say": "Prompt injection cannot be reliably detected, because the model reads instructions and data in the same channel. So I assume an injection will get through, and I limit what it can do."
+        },
+        {
+          "beat": "Threat model",
+          "say": "I map where untrusted text enters and what a fooled model could reach. The dangerous combination is private data, untrusted content and an outbound channel in one context."
+        },
+        {
+          "beat": "Limit capability",
+          "say": "Only the tools the task needs, acting as the user, with permissions checked in the tool server. Irreversible actions need a human approval bound to the exact parameters."
+        },
+        {
+          "beat": "Break the chain",
+          "say": "For each task I remove one leg of that combination. Usually that means no outbound channel while private data and untrusted text share a context: images only from allow-listed domains, no data in links, and network egress through an allow-list."
+        },
+        {
+          "beat": "Structure the agent",
+          "say": "If the agent must act on untrusted content, I separate planning from reading: a privileged model that never sees untrusted text, and a quarantined one with no tools. CaMeL goes further and checks data flow and policy before every tool call."
+        },
+        {
+          "beat": "Mark untrusted content",
+          "say": "I wrap documents and tool results with spotlighting and tell the model not to follow instructions inside them. It lowers attack success a lot, but it is a hint, not a boundary."
+        },
+        {
+          "beat": "Detect and monitor",
+          "say": "Classifiers on inputs, documents and tool results are a signal: they log, alert and switch a session to stricter handling. I never widen permissions because a detector exists."
+        },
+        {
+          "beat": "Handle output",
+          "say": "Model output is untrusted too. It is checked against a schema, encoded for where it goes, and never executed directly."
+        },
+        {
+          "beat": "Test continuously",
+          "say": "Injection and exfiltration cases run in CI against the real agent and tools, and any forbidden action fails the build. Red-team findings become new cases."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "States that injection cannot be reliably detected or prevented inside the model"
+        },
+        {
+          "id": "b",
+          "text": "Explains why: instructions and data share one channel"
+        },
+        {
+          "id": "c",
+          "text": "Limits the blast radius with least privilege and the user's identity"
+        },
+        {
+          "id": "d",
+          "text": "Human approval for consequential actions"
+        },
+        {
+          "id": "e",
+          "text": "Names the lethal trifecta or closes exfiltration channels such as images, links and requests"
+        },
+        {
+          "id": "f",
+          "text": "Mentions an architectural pattern: dual model, plan-then-execute or CaMeL"
+        },
+        {
+          "id": "g",
+          "text": "Marks untrusted content and calls it a partial measure"
+        },
+        {
+          "id": "h",
+          "text": "Uses detectors as a signal, not as the main defence"
+        },
+        {
+          "id": "i",
+          "text": "Treats model output as untrusted"
+        },
+        {
+          "id": "j",
+          "text": "Injection tests in CI, fed by red-team findings"
+        }
+      ],
+      "commonMisses": [
+        "Answering 'a better system prompt' or 'an input filter' and stopping there.",
+        "Covering only the user's own messages and forgetting documents, emails and tool results.",
+        "Claiming that a detector or a guardrail product solves the problem."
+      ],
+      "followUps": [
+        "Your detector catches 99% of the test set. Is that good enough?",
+        "The product must both read the web and send email. How do you keep both features?",
+        "How would you show that a fix actually works?",
+        "What can an injection do in a RAG system that has no tools at all?"
+      ],
+      "ru": "Ключевой вопрос модуля. Проверяют, знаешь ли ты главное: инъекцию нельзя надёжно поймать, потому что модель читает данные и инструкции одним потоком. Поэтому сильный ответ не про фильтры, а про архитектуру: что сможет сделать уже обманутая модель, как разорвать связку приватных данных, недоверенного контента и канала наружу, где нужно одобрение человека. Разметка недоверенного текста и детекторы – полезные слои, но называть их защитой – промах. Хорошо звучат конкретные схемы: две модели, план до чтения данных, CaMeL. Последний встречный вопрос с подвохом: даже без инструментов инъекция может исказить ответ или вынести данные через картинку в ответе. В конце – тесты в CI, иначе исправление тихо откатится.",
+      "concepts": [
+        "security.indirect-prompt-injection",
+        "security.limit-blast-radius",
+        "security.lethal-trifecta",
+        "security.dual-model-pattern",
+        "security.data-instruction-separation",
+        "security.injection-detection",
+        "security.exfiltration-channels",
+        "security.untrusted-output",
+        "security.injection-tests-in-ci",
+        "security.least-privilege",
+        "security.approval-binding",
+        "agents.plan-then-execute",
+        "agents.human-approval"
+      ],
+      "refs": [
+        {
+          "title": "Greshake et al. (2023). Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection",
+          "url": "https://arxiv.org/abs/2302.12173",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM01:2025 Prompt Injection",
+          "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Willison S. (2025). The lethal trifecta for AI agents: private data, untrusted content, and external communication",
+          "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/",
+          "accessed": "2026-11-29",
+          "note": "Blog post cited as the origin of the term."
+        },
+        {
+          "title": "Willison S. (2023). The Dual LLM pattern for building AI assistants that can resist prompt injection",
+          "url": "https://simonwillison.net/2023/Apr/25/dual-llm-pattern/",
+          "accessed": "2026-11-29",
+          "note": "Blog post cited as the origin of the pattern."
+        },
+        {
+          "title": "Debenedetti et al. (2025). Defeating Prompt Injections by Design",
+          "url": "https://arxiv.org/abs/2503.18813",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Beurer-Kellner et al. (2025). Design Patterns for Securing LLM Agents against Prompt Injections",
+          "url": "https://arxiv.org/abs/2506.08837",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Hines et al. (2024). Defending Against Indirect Prompt Injection Attacks With Spotlighting",
+          "url": "https://arxiv.org/abs/2403.14720",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    }
+  ]
+}

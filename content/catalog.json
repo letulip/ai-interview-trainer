@@ -1,0 +1,101 @@
+{
+  "contentVersion": 2,
+  "modules": [
+    {
+      "id": "llm",
+      "order": 1,
+      "wave": 3,
+      "title": "LLM fundamentals",
+      "titleRu": "Основы LLM",
+      "summaryRu": "Как модель превращает текст в токены и обратно: контекст, выборка, обучение, структурированный вывод."
+    },
+    {
+      "id": "rag",
+      "order": 2,
+      "wave": 1,
+      "title": "Retrieval-augmented generation",
+      "titleRu": "RAG",
+      "summaryRu": "От разбора документов до ответа со ссылками: разбиение, поиск, переранжирование, отказ от ответа."
+    },
+    {
+      "id": "agents",
+      "order": 3,
+      "wave": 1,
+      "title": "Agents, tools and MCP",
+      "titleRu": "Агенты, инструменты, MCP",
+      "summaryRu": "Цикл агента, проектирование инструментов, состояние и одобрение человеком, MCP, мультиагентные схемы."
+    },
+    {
+      "id": "evals",
+      "order": 4,
+      "wave": 1,
+      "title": "Evaluation",
+      "titleRu": "Оценка качества",
+      "summaryRu": "Эталонные наборы, метрики поиска и ответа, LLM-судьи и их калибровка, гейт в CI, оценка агентов."
+    },
+    {
+      "id": "security",
+      "order": 5,
+      "wave": 1,
+      "title": "Security",
+      "titleRu": "Безопасность",
+      "summaryRu": "Prompt injection, минимальные права, утечки, секреты, цепочка поставки моделей, изолированные сети."
+    },
+    {
+      "id": "serving",
+      "order": 6,
+      "wave": 2,
+      "title": "Serving, cost and latency",
+      "titleRu": "Подача моделей, стоимость и задержка",
+      "summaryRu": "Откуда берётся задержка, как считать память и GPU, квантование, дистилляция, дообучение, цена запроса."
+    },
+    {
+      "id": "platform",
+      "order": 7,
+      "wave": 2,
+      "title": "Platform and observability",
+      "titleRu": "Платформа и наблюдаемость",
+      "summaryRu": "LLM-шлюз, трассировка, учёт стоимости, алерты, дрейф качества, жизненный цикл на Databricks."
+    },
+    {
+      "id": "cloud",
+      "order": 8,
+      "wave": 3,
+      "title": "Azure and AWS for AI",
+      "titleRu": "Azure и AWS для ИИ",
+      "summaryRu": "Что есть в двух облаках для LLM-систем, как сравнивать их по слоям, когда хватает low-code."
+    },
+    {
+      "id": "au-rules",
+      "order": 9,
+      "wave": 3,
+      "title": "Australian rules",
+      "titleRu": "Правила Австралии",
+      "summaryRu": "Закон о приватности, APP 8, APRA CPS 230, политика и стандарт правительства по ИИ, грифы – как требования к дизайну."
+    },
+    {
+      "id": "sysdesign",
+      "order": 10,
+      "wave": 2,
+      "title": "System design",
+      "titleRu": "Системный дизайн целиком",
+      "summaryRu": "Структура ответа на 35 минут, оценки нагрузки, отказоустойчивость, где LLM не должна решать."
+    },
+    {
+      "id": "ml-coding",
+      "order": 11,
+      "wave": 3,
+      "title": "Classic ML and coding",
+      "titleRu": "Классический ML и кодинг",
+      "summaryRu": "k-means, two-tower, метрики ранжирования, честное переранжирование, ограничитель частоты, раунды с ИИ-инструментом."
+    },
+    {
+      "id": "delivery",
+      "order": 12,
+      "wave": 2,
+      "title": "Delivery and behavioural",
+      "titleRu": "Поставка и поведенческие",
+      "summaryRu": "От прототипа к проду, разбор инцидента, своё или чужое, работа с заказчиком, рассказ по STAR."
+    }
+  ]
+}

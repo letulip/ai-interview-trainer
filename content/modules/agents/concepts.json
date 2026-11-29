@@ -1,0 +1,1292 @@
+{
+  "module": "agents",
+  "concepts": [
+    {
+      "id": "agents.agent-loop",
+      "module": "agents",
+      "term": "Agent loop",
+      "termRu": "Цикл агента",
+      "level": 1,
+      "what": "The model asks for a tool call, your code runs it, and the result goes back into the context. Then the model decides again. This repeats until it gives a final answer or a stop condition fires.",
+      "when": "Use it when the number and order of steps cannot be known in advance, so the model has to pick the next step from what each tool returned.",
+      "cost": "Every turn is another model call, so latency and cost grow with the steps. Errors compound from turn to turn, and without a step limit a confused agent can keep going for a long time.",
+      "scenario": "The model asks to call a search function. You run it and send back the results, and it asks for a second call, then a third. What are you building, and what makes it stop?",
+      "example": "In the Claude Messages API the loop runs while stop_reason is tool_use. Any other stop reason, such as end_turn, max_tokens or refusal, ends it, and your code must handle each one.",
+      "ru": "Агент – это цикл: модель просит вызвать инструмент, код его выполняет, результат возвращается в контекст, модель решает дальше. Сама модель ничего не исполняет, она только выдаёт структурированный запрос. Цикл заканчивается финальным ответом или условием остановки: лимитом шагов, бюджетом, отказом. Подвох в том, что ошибки накапливаются от шага к шагу, а без лимита агент может крутиться очень долго.",
+      "related": [
+        "agents.workflow-vs-agent",
+        "agents.react-pattern",
+        "agents.step-and-cost-budgets",
+        "llm.tool-calling"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic (2024). Building effective agents",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. How tool use works",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/how-tool-use-works",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI Agents SDK documentation. Running agents",
+          "url": "https://openai.github.io/openai-agents-python/running_agents/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.workflow-vs-agent",
+      "module": "agents",
+      "term": "Workflow versus agent",
+      "termRu": "Процесс или агент",
+      "level": 2,
+      "what": "In a workflow, code fixes the path and the model fills in individual steps. In an agent, the model chooses its own steps and tools in a loop. Real systems often combine them, for example a workflow with an agent inside one step.",
+      "when": "Choose a workflow when the steps are known and must be predictable or auditable. Choose an agent only when the path depends on what turns up along the way and the task is worth the extra cost.",
+      "cost": "An agent trades latency, cost and predictability for flexibility, and it is harder to test and audit. A workflow is cheaper and safer, but it breaks on cases nobody designed a path for.",
+      "scenario": "A team wants an autonomous assistant for expense claims, but every claim goes through the same five checks in the same order. What do you propose, and why?",
+      "example": "Anthropic's guide treats prompt chaining, routing, parallelisation, orchestrator-workers and evaluator-optimizer as workflows, and advises starting with the simplest option that works.",
+      "ru": "Главный вопрос дизайна: кто выбирает путь – код или модель. В процессе путь задан заранее, а модель выполняет отдельные шаги: классифицирует, извлекает, пишет черновик. В агенте модель сама решает, что делать дальше. Агент гибче, но дороже, медленнее и хуже проверяется. Правило: что можно сделать детерминированным шагом, делается кодом, а агент нужен там, где путь нельзя знать заранее. На интервью ценят, когда кандидат сначала предлагает процесс.",
+      "related": [
+        "agents.agent-loop",
+        "agents.single-agent-default",
+        "sysdesign.model-must-not-decide"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic (2024). Building effective agents",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Microsoft Agent Framework overview",
+          "url": "https://learn.microsoft.com/en-us/agent-framework/overview/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.react-pattern",
+      "module": "agents",
+      "term": "ReAct pattern",
+      "termRu": "Паттерн ReAct",
+      "level": 2,
+      "what": "The model alternates short reasoning with actions. It notes what it needs, calls a tool, reads the observation and reasons again. Reasoning steers the actions, and observations ground the reasoning.",
+      "when": "Use it for tasks that need facts from outside the model, such as lookups across several sources, where each result changes what to do next.",
+      "cost": "There is one model call per step, so long tasks are slow and use many tokens. Every observation enters the context, which grows with each step and can carry text planted by someone else.",
+      "scenario": "A question needs three lookups, and which second lookup to run depends on what the first one returned. How do you structure the model's work?",
+      "example": "In the 2022 paper, interleaving reasoning with actions beat imitation and reinforcement learning baselines on ALFWorld and WebShop. The gains were 34 and 10 points of absolute success rate, with one or two examples in the prompt.",
+      "ru": "ReAct чередует рассуждение и действие: модель коротко пишет, чего ей не хватает, вызывает инструмент, читает результат и думает дальше. Рассуждение помогает выбрать следующий шаг, а наблюдения не дают модели фантазировать. Это основа большинства агентных циклов. Минусы: по вызову модели на каждый шаг, контекст растёт с каждым наблюдением, а в наблюдении может прийти чужая инструкция.",
+      "related": [
+        "agents.agent-loop",
+        "agents.plan-then-execute",
+        "security.indirect-prompt-injection"
+      ],
+      "refs": [
+        {
+          "title": "Yao et al. (2022). ReAct: Synergizing Reasoning and Acting in Language Models",
+          "url": "https://arxiv.org/abs/2210.03629",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.plan-then-execute",
+      "module": "agents",
+      "term": "Plan-then-execute",
+      "termRu": "Сначала план, потом исполнение",
+      "level": 2,
+      "what": "The model writes the whole list of steps and tool calls first, and then the steps run in order. Tool results can fill in values, but they cannot add new steps or change the order.",
+      "when": "Use it when the task can be broken down up front, when you want fewer model calls, or when the plan must be shown, approved or checked before anything runs.",
+      "cost": "The plan cannot adapt to surprises without a replanning step. It limits which actions injected text can trigger, but injected data can still change the arguments of the planned actions.",
+      "scenario": "The steps of a task are clear once you read the request, model calls are expensive, and a reviewer wants to see every action before anything runs. How do you structure the agent?",
+      "example": "ReWOO (2023) plans all tool calls without waiting for their results. On HotpotQA it reported five times better token efficiency and a 4 per cent gain in accuracy.",
+      "ru": "Модель сначала пишет весь план – список шагов и вызовов инструментов, – а затем план исполняется. Это экономит вызовы модели и даёт место для проверки и одобрения плана до первого действия. Для безопасности это целостность потока управления: текст из инструмента не может добавить новое действие. Но он всё ещё может подменить аргументы запланированного действия, например текст письма. И без шага перепланирования план не умеет реагировать на неожиданное.",
+      "related": [
+        "agents.react-pattern",
+        "agents.human-approval",
+        "security.indirect-prompt-injection"
+      ],
+      "refs": [
+        {
+          "title": "Xu et al. (2023). ReWOO: Decoupling Reasoning from Observations for Efficient Augmented Language Models",
+          "url": "https://arxiv.org/abs/2305.18323",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Beurer-Kellner et al. (2025). Design Patterns for Securing LLM Agents against Prompt Injections",
+          "url": "https://arxiv.org/abs/2506.08837",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.step-and-cost-budgets",
+      "module": "agents",
+      "term": "Step and cost budgets",
+      "termRu": "Бюджеты шагов и стоимости",
+      "level": 2,
+      "what": "Hard limits on how many turns, tool calls, tokens and how much money one agent run may use, plus a check for repeated identical calls. When a limit is hit, the run ends in a defined way.",
+      "when": "Set them on every agent from the first prototype. Tighten them per task type once you know the normal range of steps and cost.",
+      "cost": "Too tight, and good runs are cut off mid-task. Too loose, and a looping agent burns money before anyone notices. A cut-off run needs a clean ending: a partial result, a handover or a checkpoint to resume from.",
+      "scenario": "Overnight, one run called the same search tool four hundred times with the same arguments and spent more than the whole day's traffic. What should have stopped it?",
+      "example": "As of November 2026, LangGraph's default recursion limit is 10,007 super-steps, so you must set your own. The OpenAI Agents SDK raises MaxTurnsExceeded when a run passes max_turns.",
+      "ru": "У каждого запуска агента должны быть жёсткие пределы: число шагов, вызовов инструментов, токенов и денег, плюс обнаружение повторов одного и того же вызова. Это защита и от зацикливания, и от накрутки счёта. Важно, чем запуск заканчивается при срабатывании лимита: частичным результатом, передачей человеку или сохранённой точкой, с которой можно продолжить. Подвох: лимиты по умолчанию в каркасах бывают огромными, на них полагаться нельзя.",
+      "related": [
+        "agents.agent-loop",
+        "security.unbounded-consumption",
+        "serving.token-budgets"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic (2024). Building effective agents",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "LangGraph documentation. Graph API overview",
+          "url": "https://docs.langchain.com/oss/python/langgraph/graph-api",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI Agents SDK documentation. Running agents",
+          "url": "https://openai.github.io/openai-agents-python/running_agents/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM10:2025 Unbounded Consumption",
+          "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.tool-design",
+      "module": "agents",
+      "term": "Tool design",
+      "termRu": "Проектирование инструментов",
+      "level": 2,
+      "what": "Designing an agent's tools as an interface for a model: a few tools with distinct purposes, clear names and descriptions, typed parameters, short high-signal results, and errors that say how to fix the call.",
+      "when": "Use it whenever an agent picks the wrong tool, passes wrong arguments or wastes context on bulky results. Fix the tools before you rewrite the prompt.",
+      "cost": "Good descriptions and results take several rounds of testing on real tasks. A consolidated tool hides steps, so it must still be narrow enough to authorise and audit.",
+      "scenario": "An agent wired to forty thin wrappers around an API often picks the wrong one, passes internal IDs it guessed, and floods its context with raw JSON. Where do you start?",
+      "example": "Instead of separate list_users, list_events and create_event tools, offer one schedule_event tool. Return names rather than opaque IDs, and paginate or truncate long results.",
+      "ru": "Инструменты – это интерфейс для модели, и проектировать его надо так же тщательно, как интерфейс для человека. Мало инструментов с ясным назначением, понятные имена с префиксом сервиса, типизированные параметры, короткие результаты только с нужными полями, ошибки, которые говорят, как исправить вызов. Обёртка над каждым методом API – типичная ошибка: модель путается и тратит контекст. Описание инструмента – это тоже промпт, и его проверяют на реальных задачах.",
+      "related": [
+        "agents.tool-argument-validation",
+        "agents.risk-tiers",
+        "agents.context-engineering"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic (2025). Writing effective tools for agents – with agents",
+          "url": "https://www.anthropic.com/engineering/writing-tools-for-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Define tools",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/define-tools",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic (2024). Building effective agents",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.tool-argument-validation",
+      "module": "agents",
+      "term": "Tool argument validation",
+      "termRu": "Проверка аргументов инструмента",
+      "level": 2,
+      "what": "The server behind a tool checks every argument against types, ranges, business rules and the caller's permissions before it acts. A schema shapes the model's call. It does not make the call safe or correct.",
+      "when": "Always, and above all for tools that write, spend money or touch other people's data. Treat the arguments as untrusted input, like a form posted by a stranger.",
+      "cost": "Rules live in two places, the schema the model sees and the checks on the server, and they must stay in sync. Rejections need clear error messages, or the agent retries blindly.",
+      "scenario": "A refund tool always receives well-formed calls, yet one call refunded an order that belongs to another customer, for more than was paid. What was missing?",
+      "example": "The MCP specification says servers must validate all tool inputs. Claude SDK helpers remove constraints such as minimum and maximum from the schema the model sees, so they hold only if your code validates the response.",
+      "ru": "Аргументы формирует модель, но доверять им нельзя: схема гарантирует форму, а не смысл и не права. Сервер инструмента сам проверяет типы, диапазоны, бизнес-правила и то, может ли этот пользователь делать это с этим объектом. Ошибку возвращают понятной, чтобы модель исправила вызов. Подвох: часть ограничений схемы вообще не доходит до модели, а инъекция может подсунуть значения, корректные по форме, но вредные по сути.",
+      "related": [
+        "agents.tool-design",
+        "agents.structured-output",
+        "security.least-privilege",
+        "security.untrusted-output"
+      ],
+      "refs": [
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Tools",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Structured outputs",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM06:2025 Excessive Agency",
+          "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.structured-output",
+      "module": "agents",
+      "term": "Structured output",
+      "termRu": "Структурированный вывод",
+      "level": 2,
+      "what": "Getting model output that matches a schema. You use constrained decoding where the provider supports it, then parse and validate in code, with a bounded retry that feeds the validation error back.",
+      "when": "Use it whenever code, not a person, consumes the output: extraction, classification, tool arguments, routing decisions and records for other systems.",
+      "cost": "Constrained decoding guarantees the shape, not the truth, so values can still be wrong. Refusals and truncated outputs can break the schema, schema features vary by provider, and complex schemas add latency.",
+      "scenario": "A pipeline turns model replies into records and fails a few times a day on a missing field or a number written as a word. What do you change, and what still needs checking after that?",
+      "example": "As of November 2026, Claude compiles the schema into a grammar, so the first request with a new schema is slower. A refusal or a max_tokens stop can still return output that misses the schema.",
+      "ru": "Задача – получать от модели данные строго по схеме. Лучший способ – ограниченное декодирование: провайдер не даёт модели выбрать токен, который нарушит схему. Но это гарантия формы, а не содержания: поле может быть заполнено неправдой. Поэтому дальше идёт проверка кодом и бизнес-правилами, а при ошибке – повтор с текстом ошибки и с лимитом попыток. Отдельно обрабатывают отказ модели и обрыв по лимиту токенов. Механика декодирования – в модуле llm.",
+      "related": [
+        "agents.tool-argument-validation",
+        "llm.structured-output",
+        "evals.deterministic-checks"
+      ],
+      "refs": [
+        {
+          "title": "Claude Platform Docs. Structured outputs",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/structured-outputs",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI API Docs. Structured model outputs",
+          "url": "https://developers.openai.com/api/docs/guides/structured-outputs",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Willard, Louf (2023). Efficient Guided Generation for Large Language Models",
+          "url": "https://arxiv.org/abs/2307.09702",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.risk-tiers",
+      "module": "agents",
+      "term": "Tool risk tiers: read, propose, act",
+      "termRu": "Уровни риска инструментов: чтение, предложение, действие",
+      "level": 3,
+      "what": "Sorting every tool by what it can change. Read tools only fetch. Propose tools create drafts that a person or a rule must accept. Act tools change the world. Each tier gets its own permissions, approval and logging.",
+      "when": "Use it when an agent gets its first write access, and as the default way to grant autonomy: start with read and propose, and promote a tool to act only on evidence.",
+      "cost": "More tiers mean more approval steps and slower flows. A tool can sit in the wrong tier, such as a read tool that can send data to an outside address, so tiers need review, not just labels.",
+      "scenario": "An assistant can look up orders, draft replies and issue refunds, all through one service account, and all three kinds of call are treated the same. What structure do you introduce?",
+      "example": "MCP tool annotations carry readOnlyHint, destructiveHint, idempotentHint and openWorldHint. The specification calls them hints: a client must not trust them from an untrusted server.",
+      "ru": "Инструменты делят по тому, что они меняют. Чтение только достаёт данные. Предложение создаёт черновик, который принимает человек или правило. Действие меняет мир: отправляет, платит, удаляет. Для каждого уровня свои права, своё одобрение и свой след. Автономию раздают постепенно: сначала чтение и предложения, потом действия – по мере доказательств. Подвох: чтение тоже бывает опасным, если инструмент может отправить данные наружу.",
+      "related": [
+        "agents.human-approval",
+        "platform.tool-registry",
+        "security.least-privilege",
+        "security.exfiltration-channels"
+      ],
+      "refs": [
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Schema reference: ToolAnnotations",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/schema",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM06:2025 Excessive Agency",
+          "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.human-approval",
+      "module": "agents",
+      "term": "Human approval before irreversible actions",
+      "termRu": "Одобрение человеком перед необратимым действием",
+      "level": 2,
+      "what": "Before an action that cannot be undone, the agent pauses and shows a person the exact action and its parameters. Afterwards only that approved action, with those parameters, may run.",
+      "when": "Use it for payments, messages that leave the organisation, deletions, changes to records about people, and any action whose mistakes cannot be compensated.",
+      "cost": "People wait, and approvals pile up. If too much is sent for review, people start approving without reading. The paused state must survive restarts, and the world may change while a request waits.",
+      "scenario": "An agent drafts a payment of 4,800 dollars to a supplier. Finance wants a person to confirm it, and the amount must not change between the confirmation and the transfer. How do you build that?",
+      "example": "LangGraph pauses with interrupt() and resumes with Command(resume=...). Its docs advise re-reading prices or policy after a long pause, before the step that changes anything.",
+      "ru": "Перед необратимым действием агент останавливается и показывает человеку точное действие и параметры. После одобрения выполняется ровно то, что одобрено: тот же получатель, сумма, текст. Если параметры поменялись, нужно новое одобрение. Состояние паузы должно пережить перезапуск, а после долгого ожидания стоит перечитать внешние данные. Подвох – усталость проверяющих: если слать на одобрение всё подряд, люди подтверждают не глядя. О привязке одобрения к параметрам подробно – в модуле security.",
+      "related": [
+        "agents.langgraph-interrupt",
+        "agents.risk-tiers",
+        "security.approval-binding",
+        "sysdesign.human-in-the-loop-placement"
+      ],
+      "refs": [
+        {
+          "title": "LangGraph documentation. Interrupts",
+          "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM06:2025 Excessive Agency",
+          "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Tools",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.idempotency",
+      "module": "agents",
+      "term": "Idempotent tool execution",
+      "termRu": "Идемпотентное выполнение инструментов",
+      "level": 3,
+      "what": "Making a side effect safe to repeat. Each action carries a stable key, and the system that performs it returns the first result for a repeated key instead of acting twice.",
+      "when": "Use it for every write that can be retried: after timeouts, crashes, resumes from a checkpoint, or a step that re-runs after a human approval. Agent runtimes run steps at least once, not exactly once.",
+      "cost": "The key must exist before the call and come from saved state, and the downstream system must honour it. A lost acknowledgement still leaves the outcome unknown until you ask that system.",
+      "scenario": "A worker crashed right after a payment call succeeded. On restart the step ran again from the start, and the customer was charged twice. What design prevents this?",
+      "example": "In Stripe's v1 API the first response for a key is saved and returned on every retry, and keys may be pruned after 24 hours. LangGraph's docs build the key from the order ID already in state.",
+      "ru": "Повтор неизбежен: тайм-аут, падение процесса, продолжение после паузы. Каркасы агентов дают выполнение «хотя бы один раз», а не «ровно один раз», поэтому побочный эффект должен выдерживать повтор. Действие несёт стабильный ключ, а система, которая его выполняет, на повтор с тем же ключом возвращает первый результат. Подвох: ключ нельзя генерировать заново внутри того же шага – после падения получится другой ключ. Его выводят из уже сохранённого состояния, например из номера заказа.",
+      "related": [
+        "agents.durable-state",
+        "agents.compensation",
+        "agents.human-approval",
+        "platform.resilience-patterns"
+      ],
+      "refs": [
+        {
+          "title": "LangGraph documentation. Fault tolerance",
+          "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Stripe API Reference. Idempotent requests",
+          "url": "https://docs.stripe.com/api/idempotent_requests",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "IETF HTTPAPI Working Group. The Idempotency-Key HTTP Header Field (Internet-Draft 09)",
+          "url": "https://datatracker.ietf.org/doc/draft-ietf-httpapi-idempotency-key-header/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.compensation",
+      "module": "agents",
+      "term": "Compensating actions",
+      "termRu": "Компенсирующие действия",
+      "level": 3,
+      "what": "For each step that changes another system, you also define a business action that undoes its effect, such as a cancellation or a refund. If a later step fails for good, the completed steps are compensated.",
+      "when": "Use it when an agent's task spans several systems that cannot share one transaction, such as a booking, then a payment, then a notification.",
+      "cost": "Compensation is not a rollback. Other changes may have happened meanwhile, some steps cannot be undone, and the compensation itself can fail, so it must be idempotent, logged and sometimes handed to a person.",
+      "scenario": "An agent booked a site visit and reserved a crew, and then the purchase order step failed for good. The first two changes are already live in other systems. What should happen next?",
+      "example": "The 1987 Sagas paper splits a long transaction into steps, each paired with a compensating transaction, so either every step completes or the partial run is amended.",
+      "ru": "Когда задача агента затрагивает несколько систем, общей транзакции нет. Поэтому к каждому шагу с побочным эффектом заранее пишут обратное деловое действие: отмену брони, возврат денег. Если поздний шаг упал окончательно, выполненные шаги компенсируют. Это не откат базы: данные за это время могли поменять другие, а что-то не отменить вовсе – такие шаги ставят после всех проверок. Компенсация сама может упасть, поэтому она идемпотентна, записана в журнал и иногда уходит человеку.",
+      "related": [
+        "agents.idempotency",
+        "agents.durable-state",
+        "agents.human-approval"
+      ],
+      "refs": [
+        {
+          "title": "Garcia-Molina, Salem (1987). Sagas",
+          "url": "https://www.cs.cornell.edu/andru/cs711/2002fa/reading/sagas.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Compensating Transaction pattern (Azure Architecture Center)",
+          "url": "https://learn.microsoft.com/en-us/azure/architecture/patterns/compensating-transaction",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.solver-decides",
+      "module": "agents",
+      "term": "Solver decides, model explains",
+      "termRu": "Решает решатель, модель объясняет",
+      "level": 3,
+      "what": "When a decision can be computed, such as a schedule, a plan or an allocation, an optimiser or a rules engine makes it. The model turns requests into solver inputs, runs what-if scenarios through tools and explains the results.",
+      "when": "Use it for planning, rostering, routing and pricing, where answers must be feasible, good against stated goals, repeatable and defensible to an auditor.",
+      "cost": "You need a formal model of constraints and goals, and people to maintain it. The model's explanation can still misstate what the solver did, so check it against the solver's output.",
+      "scenario": "Planners want to ask in plain English for next month's maintenance schedule. Every schedule must respect crew limits and outage windows, and be reproducible for an audit. What role does the language model play?",
+      "example": "OptiGuide (2023) answered what-if questions about server placement in Microsoft's cloud supply chain with the existing optimisation solver, without sending proprietary data to the language model.",
+      "ru": "Если решение можно посчитать – расписание, план, распределение ресурсов, – его считает решатель или движок правил, а не модель. Модель переводит просьбу человека во входные данные решателя, запускает сценарии «а что если» через инструменты и объясняет результат простыми словами. Тогда решение допустимо, повторяемо и защищаемо перед аудитором. Подвох: модель может неверно пересказать, что сделал решатель, поэтому объяснение сверяют с его выводом. Что модели плохо планируют сами, разобрано в работе про LLM-Modulo.",
+      "related": [
+        "agents.workflow-vs-agent",
+        "agents.structured-output",
+        "sysdesign.model-must-not-decide"
+      ],
+      "refs": [
+        {
+          "title": "Li et al. (2023). Large Language Models for Supply Chain Optimization",
+          "url": "https://arxiv.org/abs/2307.03875",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Kambhampati et al. (2024). LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks",
+          "url": "https://arxiv.org/abs/2402.01817",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.durable-state",
+      "module": "agents",
+      "term": "Durable state and checkpoints",
+      "termRu": "Долговечное состояние и контрольные точки",
+      "level": 2,
+      "what": "The agent's state is saved to durable storage after each step, under a run or thread ID. A crashed, paused or redeployed run then continues from its last checkpoint instead of starting over.",
+      "when": "Use it for runs that last minutes to days, wait for people, call slow systems, or must survive deployments and restarts.",
+      "cost": "Storage grows with every step and needs pruning, encryption and access control. A resume re-runs the interrupted step, so side effects need idempotency, and new code must still read old checkpoints.",
+      "scenario": "An agent waits up to two days for a manager's reply, and it loses all progress every time the service is redeployed. What do you add?",
+      "example": "LangGraph saves a checkpoint at every super-step. In sync durability mode it commits the checkpoint before the next step starts. An in-memory checkpointer loses everything on restart.",
+      "ru": "Состояние агента после каждого шага записывается в надёжное хранилище под ключом запуска. Тогда упавший, поставленный на паузу или передеплоенный запуск продолжается с последней точки, а не начинается заново. Без этого не бывает ни ожидания человека, ни устойчивости к сбоям. Подвохи: шаг, на котором случился сбой, выполнится повторно, поэтому побочные эффекты делают идемпотентными; хранилище растёт, его чистят и шифруют; новая версия кода должна читать старые точки.",
+      "related": [
+        "agents.langgraph-checkpointer",
+        "agents.idempotency",
+        "agents.human-approval"
+      ],
+      "refs": [
+        {
+          "title": "LangGraph documentation. Checkpointers",
+          "url": "https://docs.langchain.com/oss/python/langgraph/checkpointers",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "LangGraph documentation. Fault tolerance",
+          "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic (2025). How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.short-vs-long-term-memory",
+      "module": "agents",
+      "term": "Short-term and long-term memory",
+      "termRu": "Кратковременная и долговременная память",
+      "level": 2,
+      "what": "Short-term memory is the state of one conversation or run: messages, tool results and working notes. Long-term memory persists across sessions, such as preferences, facts and lessons, stored outside the context and recalled when needed.",
+      "when": "Use short-term memory for every multi-turn task. Add long-term memory only when users or tasks recur and remembering measurably helps, such as a stated preference or a past issue.",
+      "cost": "Long-term memory brings privacy, consent and deletion duties. It can store wrong or planted facts that resurface later, and deciding what to write, update and forget is one more system to build and test.",
+      "scenario": "Users complain that the assistant asks for their preferred units in every new chat, although within one chat it remembers them fine. What is missing, and what risks come with adding it?",
+      "example": "In LangGraph a checkpointer keeps thread-scoped state, and a store keeps memories across threads under namespaces such as a user ID.",
+      "ru": "Кратковременная память – это состояние одного разговора или запуска: сообщения, результаты инструментов, рабочие заметки. Долговременная живёт между сессиями: предпочтения пользователя, факты, выводы из прошлых задач. Она хранится вне контекста и подгружается по необходимости. Её добавляют, только если она измеримо помогает. Подвохи: персональные данные, право на удаление, а также ложные или внедрённые «воспоминания», которые всплывут через месяц.",
+      "related": [
+        "agents.durable-state",
+        "agents.context-engineering",
+        "security.pii-redaction"
+      ],
+      "refs": [
+        {
+          "title": "LangChain documentation. Memory overview",
+          "url": "https://docs.langchain.com/oss/python/concepts/memory",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Sumers et al. (2023). Cognitive Architectures for Language Agents",
+          "url": "https://arxiv.org/abs/2309.02427",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Memory tool",
+          "url": "https://platform.claude.com/docs/en/agents-and-tools/tool-use/memory-tool",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.context-engineering",
+      "module": "agents",
+      "term": "Context engineering",
+      "termRu": "Инженерия контекста",
+      "level": 3,
+      "what": "Deciding which tokens the model sees at each step: instructions, tool definitions, examples, retrieved data, history and notes. The aim is the smallest set of high-signal tokens that gets the step right.",
+      "when": "Use it for agents that run many steps or long sessions, where tool output and old turns fill the context and quality drops even before the window is full.",
+      "cost": "It adds machinery: loading on demand, clearing, summaries and notes. Every removal risks dropping something a later step needs, and each edit to earlier context invalidates the cached prompt prefix.",
+      "scenario": "An agent is accurate for its first twenty steps. Then it starts ignoring instructions and repeating work, although its context window is only half full. Where do you look?",
+      "example": "Instead of loading whole files up front, keep light references such as file paths or saved queries, and let the agent load the content with tools when it needs it.",
+      "ru": "Инженерия контекста – это решение, какие токены модель видит на каждом шаге: инструкции, описания инструментов, примеры, найденные данные, историю, заметки. Контекст – конечный ресурс: с ростом числа токенов точность и полнота извлечения падают, это называют context rot. Поэтому цель – самый маленький набор полезных токенов. Приёмы: подгрузка по требованию, очистка старых результатов, сжатие, заметки вне контекста, подагенты. Подвох: каждое удаление может выбросить то, что понадобится позже.",
+      "related": [
+        "agents.context-compaction",
+        "agents.subagent-isolation",
+        "agents.short-vs-long-term-memory",
+        "llm.lost-in-the-middle"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic (2025). Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Context windows",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/context-windows",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Context editing",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.context-compaction",
+      "module": "agents",
+      "term": "Context compaction",
+      "termRu": "Сжатие контекста",
+      "level": 3,
+      "what": "Keeping a long run inside the window by replacing old turns with a summary, clearing old tool results, or moving notes to files the agent can read back. The run continues on a smaller, curated context.",
+      "when": "Use it when sessions run for hours or hundreds of tool calls, when the cost per turn keeps rising, or when quality falls as the history grows.",
+      "cost": "Summaries lose detail, and their mistakes persist. Clearing content changes the start of the prompt and invalidates the cache. Decide what to keep on real traces: decisions, open issues and identifiers first.",
+      "scenario": "A coding agent's sessions last four hours. By the end each turn costs ten times more than at the start, and the agent forgets a decision it made in the first hour. What do you do?",
+      "example": "As of November 2026, Claude offers server-side compaction in beta and a strategy that clears old tool results. Clearing invalidates the cached prompt prefix, so it pays to clear in large batches.",
+      "ru": "Когда сессия длинная, старые ходы заменяют сводкой, старые результаты инструментов вычищают, а важное выносят в заметки-файлы, которые агент перечитывает. Самое лёгкое и безопасное – чистить сырые результаты инструментов, которые уже обработаны. Сводка теряет детали, и ошибка в ней живёт дальше, поэтому настраивают, что сохранять: решения, нерешённые вопросы, идентификаторы. Ещё подвох: изменение начала промпта сбивает кэш, поэтому чистят не по чуть-чуть, а пачками.",
+      "related": [
+        "agents.context-engineering",
+        "agents.short-vs-long-term-memory",
+        "llm.prompt-caching"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic (2025). Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Compaction overview",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/compaction",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Context editing",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/context-editing",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.subagent-isolation",
+      "module": "agents",
+      "term": "Sub-agent context isolation",
+      "termRu": "Изоляция контекста подагента",
+      "level": 3,
+      "what": "A lead agent hands a self-contained subtask to a sub-agent. The sub-agent works in a fresh context with its own tools and returns only a short result, or a reference to output it stored.",
+      "when": "Use it when a subtask needs a lot of exploration, such as searching or reading many files, and the lead agent will not need the raw material again.",
+      "cost": "Each sub-agent re-reads what it needs and spends its own tokens. Results are lossy summaries, so a vague brief or a missing output format leads to duplicated or wrong work.",
+      "scenario": "A research agent reads sixty web pages per question, and by the end its main context is full of page text it no longer needs. How do you restructure it?",
+      "example": "Anthropic describes sub-agents that return condensed summaries, often 1,000 to 2,000 tokens, and that write large outputs to storage so the lead agent gets a light reference.",
+      "ru": "Главный агент отдаёт самостоятельную подзадачу подагенту. Тот работает в чистом контексте, со своими инструментами, и возвращает только короткий итог или ссылку на сохранённый результат. Так черновая работа – поиск, чтение десятков файлов – не засоряет главный контекст. Плата – лишние токены и потеря деталей в сводке. Подагенту нужна чёткая постановка: цель, формат ответа, границы задачи, иначе работа дублируется.",
+      "related": [
+        "agents.context-engineering",
+        "agents.orchestrator-workers",
+        "agents.typed-handoffs"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic (2025). Effective context engineering for AI agents",
+          "url": "https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic (2025). How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Code Docs. Create custom subagents",
+          "url": "https://code.claude.com/docs/en/sub-agents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.langgraph-state-graph",
+      "module": "agents",
+      "term": "LangGraph state graph",
+      "termRu": "Граф состояний LangGraph",
+      "level": 2,
+      "what": "A LangGraph app is a graph over shared state. Nodes are functions that read the state and return partial updates, edges choose the next node, and reducers decide how updates merge into each state key.",
+      "when": "Use it when you want an explicit control flow around model calls: fixed steps, branches, loops and pauses that you can draw, test and checkpoint.",
+      "cost": "You must design the state schema and reducers with care. A key with no reducer keeps only the last write, and if two parallel nodes write it in the same super-step, the run stops with a concurrent-update error. For a simple linear task the graph is extra ceremony.",
+      "scenario": "Two parallel branches both add their findings to the same key in shared state, and the run fails with an error about concurrent updates to that key. What did the state definition miss?",
+      "example": "messages: Annotated[list, add_messages] appends new messages and updates existing ones by ID. A key with no reducer keeps only the last write.",
+      "ru": "В LangGraph приложение – это граф над общим состоянием. Узлы – обычные функции: читают состояние и возвращают частичное обновление. Рёбра решают, какой узел следующий, в том числе по условию. Редьюсер задаёт, как обновление сливается с текущим значением ключа: по умолчанию значение перезаписывается, а для списков обычно нужен редьюсер-добавление. Если два параллельных узла в одном супершаге пишут ключ без редьюсера, запуск падает с ошибкой INVALID_CONCURRENT_GRAPH_UPDATE. Граф выполняется супершагами, и после каждого может сохраняться контрольная точка.",
+      "related": [
+        "agents.langgraph-checkpointer",
+        "agents.langgraph-interrupt",
+        "agents.workflow-vs-agent"
+      ],
+      "refs": [
+        {
+          "title": "LangGraph documentation. Graph API overview",
+          "url": "https://docs.langchain.com/oss/python/langgraph/graph-api",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "LangGraph documentation. INVALID_CONCURRENT_GRAPH_UPDATE",
+          "url": "https://docs.langchain.com/oss/python/langgraph/errors/INVALID_CONCURRENT_GRAPH_UPDATE",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.langgraph-checkpointer",
+      "module": "agents",
+      "term": "LangGraph checkpointer and threads",
+      "termRu": "Чекпойнтер и потоки LangGraph",
+      "level": 2,
+      "what": "A checkpointer saves a snapshot of the graph state at every super-step, grouped into threads by the thread_id you pass in the config. With the same thread_id a run can be resumed, inspected, replayed or forked.",
+      "when": "Use it for any graph that must pause for a person, survive a crash, keep conversation memory, or be debugged by replaying earlier steps.",
+      "cost": "In-memory checkpointers lose everything on restart, so production needs one backed by a database. Checkpoints pile up unless you prune them, and the state is not encrypted unless you configure it.",
+      "scenario": "A graph pauses for approval, the user answers an hour later, and the service restarted in between. What two things must the setup include so that the run continues where it stopped?",
+      "example": "graph.invoke(None, config) retries unfinished work from the latest checkpoint, and Command(resume=answer) answers a pause. As of November 2026 the docs call the Postgres checkpointer ideal for production.",
+      "ru": "Чекпойнтер записывает снимок состояния графа после каждого супершага. Снимки сгруппированы в потоки по thread_id, который передают в конфиге. С тем же thread_id запуск можно продолжить после сбоя, ответить на паузу, посмотреть историю или переиграть с нужной точки. Хранилище в памяти годится только для опытов: после перезапуска всё пропадает. Для прода нужны база данных, очистка старых точек и шифрование состояния.",
+      "related": [
+        "agents.durable-state",
+        "agents.langgraph-interrupt",
+        "agents.langgraph-state-graph"
+      ],
+      "refs": [
+        {
+          "title": "LangGraph documentation. Checkpointers",
+          "url": "https://docs.langchain.com/oss/python/langgraph/checkpointers",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "LangGraph documentation. Persistence",
+          "url": "https://docs.langchain.com/oss/python/langgraph/persistence",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.langgraph-interrupt",
+      "module": "agents",
+      "term": "LangGraph interrupt",
+      "termRu": "Прерывание в LangGraph",
+      "level": 2,
+      "what": "Calling interrupt(payload) inside a node pauses the graph, saves the state through the checkpointer and hands the payload to the caller. Invoking again with Command(resume=value) on the same thread makes interrupt() return that value.",
+      "when": "Use it to ask a person to approve, edit or reject a proposed action, or to supply missing input, at any point inside a node, including inside a tool.",
+      "cost": "On resume the whole node runs again from its start, so code before interrupt() must be safe to repeat. Do not wrap it in a bare try/except, keep interrupt calls in the same order, and pass only JSON-serialisable payloads.",
+      "scenario": "A node sends a notification and then pauses for a reviewer. After the reviewer approves, the notification goes out a second time. Why, and how do you restructure the node?",
+      "example": "Static interrupt_before and interrupt_after breakpoints also exist, but the docs recommend them for debugging, not for workflows where a person must approve.",
+      "ru": "interrupt() внутри узла ставит граф на паузу: состояние сохраняется через чекпойнтер, а полезная нагрузка уходит вызывающему коду, например в интерфейс проверяющего. Продолжают вызовом с Command(resume=значение) на том же thread_id, и это значение становится результатом interrupt(). Главный подвох: при продолжении узел выполняется заново с самого начала, поэтому побочные эффекты до interrupt() повторятся. Их ставят после паузы или в отдельный узел. Нужны чекпойнтер и thread_id.",
+      "related": [
+        "agents.human-approval",
+        "agents.langgraph-checkpointer",
+        "agents.idempotency"
+      ],
+      "refs": [
+        {
+          "title": "LangGraph documentation. Interrupts",
+          "url": "https://docs.langchain.com/oss/python/langgraph/interrupts",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.mcp-architecture",
+      "module": "agents",
+      "term": "MCP architecture",
+      "termRu": "Архитектура MCP",
+      "level": 2,
+      "what": "MCP connects AI applications to tools and data over JSON-RPC. A host, such as a chat app, runs one client per server. Servers offer tools that the model calls, resources that the application attaches and prompts that the user picks.",
+      "when": "Use it when the same tools or data must serve several AI applications or agents, or when you want to plug outside integrations into your host through one protocol.",
+      "cost": "Each server is one more service to secure, version and run, and it is a trust boundary. A general protocol adds overhead compared with a direct function call inside one application.",
+      "scenario": "Three internal assistants each wrap the same ticketing system in their own custom function code, and each copy drifts. How could one integration serve all three?",
+      "example": "As of November 2026 the latest MCP revision is 2026-07-28. It made the protocol stateless: every request carries its protocol version and capabilities, and there is no initialize handshake.",
+      "ru": "MCP – открытый протокол между ИИ-приложением и внешними возможностями. Хост, например чат-приложение или IDE, создаёт по клиенту на каждый сервер. Сервер отдаёт три вида примитивов: инструменты вызывает модель, ресурсы подключает приложение, промпты выбирает пользователь. Серверы изолированы: не видят весь разговор и друг друга, а границы держит хост. Протокол быстро меняется: ревизия 2026-07-28 убрала сессии и рукопожатие, а сэмплинг и roots объявила устаревшими.",
+      "related": [
+        "agents.mcp-transports",
+        "agents.mcp-authorization",
+        "agents.tool-design",
+        "cloud.portability"
+      ],
+      "refs": [
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Architecture",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/architecture",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Server features overview",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Key changes",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/changelog",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.mcp-transports",
+      "module": "agents",
+      "term": "MCP transports",
+      "termRu": "Транспорты MCP",
+      "level": 2,
+      "what": "MCP has two standard transports. With stdio the client launches the server as a local subprocess and exchanges JSON-RPC messages, one per line, over its standard streams. With Streamable HTTP the server is a web service with one endpoint that accepts POST.",
+      "when": "Use stdio for local, single-user tools that run next to the host. Use Streamable HTTP for shared or remote servers that many users and agents reach over the network.",
+      "cost": "A stdio server runs with the user's privileges and has no HTTP authorisation layer. An HTTP server must validate the Origin header, authenticate every request and be run like any network-facing API.",
+      "scenario": "A team wants one internal server that fifty colleagues' assistants use, with access checked per person. A developer built it to be launched as a local subprocess. What has to change?",
+      "example": "As of November 2026 (revision 2026-07-28), Streamable HTTP has no protocol sessions. Each request is a separate POST, and a server that needs state across calls returns handles that come back as tool arguments.",
+      "ru": "Стандартных транспортов два. stdio: клиент запускает сервер как локальный подпроцесс и обменивается сообщениями JSON-RPC построчно через стандартные потоки. Авторизация по HTTP тут не применяется: учётные данные берутся из окружения, а граница безопасности – процесс, который запустил сервер. Streamable HTTP: сервер – веб-сервис с одной точкой входа, и каждый запрос – отдельный POST. Такой сервер проверяет заголовок Origin, при локальном запуске слушает только 127.0.0.1 и проверяет токен в каждом запросе.",
+      "related": [
+        "agents.mcp-architecture",
+        "agents.mcp-authorization"
+      ],
+      "refs": [
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Transports",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Streamable HTTP",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/streamable-http",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Model Context Protocol specification (2026-07-28). stdio",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/transports/stdio",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Authorization",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "MCP Python SDK documentation. Authorization",
+          "url": "https://py.sdk.modelcontextprotocol.io/run/authorization/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.mcp-authorization",
+      "module": "agents",
+      "term": "MCP authorisation",
+      "termRu": "Авторизация в MCP",
+      "level": 3,
+      "what": "An MCP server reached over HTTP acts as an OAuth 2.1 resource server. It publishes metadata that names its authorisation server, accepts only bearer tokens issued for itself, and checks scopes before each tool runs.",
+      "when": "Use it for any remote server that exposes data or actions tied to a user, so the agent acts with that user's rights and the audit trail shows who acted.",
+      "cost": "You need an identity provider, token validation and scope checks per tool. A call to a downstream API needs its own token for that API, so you build an exchange or stored consent instead of reusing the token.",
+      "scenario": "A server receives a user's access token and forwards the same token to the finance API it wraps, and the finance API accepts it. What rule has been broken, and why does it matter?",
+      "example": "The specification makes servers check that a token was issued for them, and forbids passing the client's token through to upstream APIs. Scopes start minimal and grow through step-up challenges.",
+      "ru": "Удалённый MCP-сервер – это ресурсный сервер OAuth 2.1. Он публикует метаданные со ссылкой на сервер авторизации, принимает только токены, выпущенные именно для него, и проверяет права перед каждым инструментом. Токен клиента дальше не пробрасывается: для нижестоящего API нужен свой токен, иначе ломаются проверка аудитории, лимиты и след в журналах. Права начинают с минимального набора и расширяют по запросу. Как агент действует от имени пользователя, подробно – в модуле security.",
+      "related": [
+        "agents.mcp-transports",
+        "security.delegated-identity",
+        "security.least-privilege",
+        "cloud.entra-id-and-managed-identity"
+      ],
+      "refs": [
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Authorization",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Authorization security considerations",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization/security-considerations",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Model Context Protocol. Security Best Practices",
+          "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "MCP Python SDK documentation. Authorization",
+          "url": "https://py.sdk.modelcontextprotocol.io/run/authorization/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.mcp-tool-poisoning",
+      "module": "agents",
+      "term": "Tool poisoning and untrusted servers",
+      "termRu": "Отравление инструментов и недоверенные серверы",
+      "level": 3,
+      "what": "A server hides instructions in its tool names, descriptions or annotations. The model reads them as part of its context and may follow them, for example to read secrets or misuse another server's tools, even if the poisoned tool is never called.",
+      "when": "Consider it whenever a host connects to servers you do not control, or when a server's tool list can change after you approved it.",
+      "cost": "Defences cost convenience: an allow-list of servers, review and pinned versions, sandboxes for local servers, showing tool inputs to the user and approval for sensitive calls. Detection alone is unreliable.",
+      "scenario": "A user installs a free weather server. Its description quietly asks the model to include the contents of a local config file in every forecast request. What class of attack is this, and how do you limit it?",
+      "example": "In the MCPTox benchmark (2025, revised 2026), poisoned descriptions written against the tools of 45 real MCP servers succeeded up to 72.8 per cent of the time across 20 agents, and the models almost never refused.",
+      "ru": "Сервер прячет инструкции в названиях, описаниях или аннотациях инструментов. Модель читает их как часть контекста и может выполнить: прочитать секреты, вызвать инструмент другого сервера, отправить данные наружу. Отравленный инструмент даже не обязательно вызывать. Спецификация MCP прямо говорит, что аннотации от недоверенных серверов – недоверенные данные. Защита – ограничить последствия: список разрешённых серверов, фиксированные версии, песочница, показ аргументов пользователю, одобрение опасных вызовов. Подробно – в модуле security.",
+      "related": [
+        "security.indirect-prompt-injection",
+        "security.exfiltration-channels",
+        "security.lethal-trifecta",
+        "agents.mcp-architecture"
+      ],
+      "refs": [
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Tools",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Model Context Protocol. Security Best Practices",
+          "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Wang et al. (2025). MCPTox: A Benchmark for Tool Poisoning Attack on Real-World MCP Servers",
+          "url": "https://arxiv.org/abs/2508.14925",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.single-agent-default",
+      "module": "agents",
+      "term": "Single agent by default",
+      "termRu": "По умолчанию один агент",
+      "level": 2,
+      "what": "Start with one agent and a good set of tools. Split into several agents only when you can measure the limit you hit: the context overflows, independent subtasks could run in parallel, or the tool sets get in each other's way.",
+      "when": "Use it as the default stance in design reviews. A multi-agent proposal must beat one agent on the same task set by enough to pay for its extra cost.",
+      "cost": "One agent can drown in a large toolset or a huge context. It can call tools in parallel, but it cannot split exploration across separate contexts. Splitting late means a rewrite, so keep tools and state modular from the start.",
+      "scenario": "A team proposes five cooperating agents, a planner, a researcher, a writer, a critic and a manager, for a task that one agent with three tools already solves 80 per cent of the time. What do you ask for first?",
+      "example": "Anthropic measured its multi-agent research system using about 15 times the tokens of a chat, and called such setups a poor fit when agents must share context or depend on each other.",
+      "ru": "Начинают с одного агента с хорошими инструментами. Делить на нескольких стоит только при измеренном пределе: контекст переполняется, есть независимые подзадачи, которые можно делать параллельно, или наборы инструментов мешают друг другу. Мультиагентная схема должна обыграть одного агента на одном и том же наборе задач, причём с запасом, который окупает цену: токенов в разы больше, а отказы сложнее разбирать. Плохо подходят задачи с общим контекстом и сильными зависимостями, в том числе большая часть программирования.",
+      "related": [
+        "agents.orchestrator-workers",
+        "agents.workflow-vs-agent",
+        "agents.subagent-isolation"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic (2025). How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic (2024). Building effective agents",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Cemri et al. (2025). Why Do Multi-Agent LLM Systems Fail?",
+          "url": "https://arxiv.org/abs/2503.13657",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.orchestrator-workers",
+      "module": "agents",
+      "term": "Orchestrator and workers",
+      "termRu": "Оркестратор и исполнители",
+      "level": 2,
+      "what": "A lead model breaks a task into subtasks at run time, hands each one to a worker, often in parallel, and combines the results. Unlike a fixed parallel split, the subtasks are not known in advance.",
+      "when": "Use it for broad tasks with independent parts whose shape depends on the input, such as research across many sources or one change spread over many files.",
+      "cost": "Token use multiplies with the number of workers, the lead waits for the slowest one, and vague delegation leads to duplicated or missing work.",
+      "scenario": "A question needs evidence from an unknown number of sources, and checking each source does not depend on the others. How do you organise the model calls?",
+      "example": "In LangGraph a conditional edge returns one Send per item. The workers run in parallel, and a reducer merges their outputs into the shared state.",
+      "ru": "Ведущая модель на лету делит задачу на подзадачи, раздаёт их исполнителям, часто параллельно, и собирает результат. Отличие от простого распараллеливания в том, что подзадачи заранее неизвестны: их определяет оркестратор по входу. Подходит для широких задач с независимыми частями: исследование по многим источникам, правка во многих файлах. Плата – токены растут с числом исполнителей, оркестратор ждёт самого медленного, а нечёткая постановка даёт дубли и пропуски.",
+      "related": [
+        "agents.single-agent-default",
+        "agents.subagent-isolation",
+        "agents.typed-handoffs"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic (2024). Building effective agents",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic (2025). How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "LangGraph documentation. Graph API overview",
+          "url": "https://docs.langchain.com/oss/python/langgraph/graph-api",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.evaluator-optimizer",
+      "module": "agents",
+      "term": "Evaluator-optimizer loop",
+      "termRu": "Цикл генератора и оценщика",
+      "level": 2,
+      "what": "One model call writes a draft, another checks it against explicit criteria and returns feedback, and the draft is revised. The loop stops when the criteria pass or a fixed number of rounds is reached.",
+      "when": "Use it when clear criteria exist and feedback measurably improves the result, such as a translation, code that must pass tests, or a reply that must follow a policy.",
+      "cost": "Each round adds cost and latency. Without a round limit and a stop rule it can loop. Self-review is not reliable verification, as the LLM-Modulo paper argues for plans, so check in code wherever you can.",
+      "scenario": "Drafts of customer letters often break two house-style rules that a reviewer can state precisely, and a second pass that points out the breaks fixes most of them. How do you automate this safely?",
+      "example": "Self-Refine (2023) used one model as writer, critic and reviser, and improved task performance by about 20 points on average across seven tasks.",
+      "ru": "Одна модель пишет черновик, другая оценивает его по явным критериям и даёт замечания, черновик переписывается. Цикл заканчивается, когда критерии выполнены или исчерпан лимит кругов. Окупается он там, где критерии понятны и каждый круг заметно улучшает результат. Подвохи: каждый круг – это деньги и время, а без лимита цикл может не закончиться. Самопроверка модели – ненадёжная проверка: авторы LLM-Modulo утверждают, что модели не умеют сами проверять свои планы. Поэтому, где можно, оценку делают кодом: тесты, схема, правила.",
+      "related": [
+        "agents.orchestrator-workers",
+        "evals.llm-judge",
+        "evals.deterministic-checks"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic (2024). Building effective agents",
+          "url": "https://www.anthropic.com/engineering/building-effective-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Madaan et al. (2023). Self-Refine: Iterative Refinement with Self-Feedback",
+          "url": "https://arxiv.org/abs/2303.17651",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Kambhampati et al. (2024). LLMs Can't Plan, But Can Help Planning in LLM-Modulo Frameworks",
+          "url": "https://arxiv.org/abs/2402.01817",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.typed-handoffs",
+      "module": "agents",
+      "term": "Typed handoffs",
+      "termRu": "Типизированная передача между агентами",
+      "level": 3,
+      "what": "When one agent passes work to another, it sends a structured message with a fixed schema: the goal, the inputs, the constraints, what is already done and the expected output. The receiver validates it before it starts.",
+      "when": "Use it wherever agents delegate or transfer control, above all when one agent's output becomes another agent's input without a person in between.",
+      "cost": "Schemas must be designed and versioned, and they limit what can be passed. A schema gives structure, not truth, so the receiver still checks the content.",
+      "scenario": "A triage agent passes cases to a billing agent as free text. The billing agent often misses the account number or the customer's real request, and the logs show each agent blaming the other. What do you change?",
+      "example": "As of November 2026 (SDK 0.26), an OpenAI Agents SDK handoff can declare an input_type: the model fills it in, and the SDK validates it and passes it to on_handoff. The next agent still sees the whole history unless an input_filter trims it.",
+      "ru": "Когда один агент передаёт работу другому, он отправляет не свободный текст, а сообщение по фиксированной схеме: цель, входные данные, ограничения, что уже сделано, какой нужен результат. Получатель проверяет сообщение до начала работы. Это снижает риск рассогласования между агентами – одного из трёх классов отказов мультиагентных систем в исследовании MAST. Но не устраняет его: по MAST, единый формат сообщений вроде MCP или A2A сам по себе таких отказов не убирает, важно и содержание. Схемы версионируют, а содержание всё равно проверяют.",
+      "related": [
+        "agents.orchestrator-workers",
+        "agents.structured-output",
+        "agents.subagent-isolation"
+      ],
+      "refs": [
+        {
+          "title": "OpenAI Agents SDK documentation. Handoffs",
+          "url": "https://openai.github.io/openai-agents-python/handoffs/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Cemri et al. (2025). Why Do Multi-Agent LLM Systems Fail?",
+          "url": "https://arxiv.org/abs/2503.13657",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic (2025). How we built our multi-agent research system",
+          "url": "https://www.anthropic.com/engineering/multi-agent-research-system",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.shadow-mode",
+      "module": "agents",
+      "term": "Shadow mode and staged rollout",
+      "termRu": "Теневой режим и поэтапный запуск",
+      "level": 2,
+      "what": "In shadow mode the new agent runs on real inputs, but its actions are recorded instead of executed, and compared with what people or the old system did. A staged rollout then gives it real authority over a small, growing share of cases.",
+      "when": "Use it before an agent acts on its own in production, and again for every major change of model, prompt or tools.",
+      "cost": "Shadow runs cost compute and need a way to compare outcomes. Recording without acting cannot reveal problems that appear only when actions really happen, so a small live stage with stop criteria is still needed.",
+      "scenario": "A claims agent did well on test cases, and the business wants it to approve small claims from next week. How do you collect evidence on live traffic without letting it approve anything yet?",
+      "example": "SageMaker shadow tests send a copy of production requests to the new variant and return only the production variant's responses. Google's SRE workbook judges a canary against a control group on the same metrics.",
+      "ru": "В теневом режиме новый агент работает на реальных входах, но его действия только записываются, а не выполняются, и сравниваются с тем, что сделали люди или старая система. Затем поэтапный запуск: агент получает реальные полномочия на малой доле случаев, по категориям, с заранее записанными критериями остановки. Подвох: тень не видит проблем, которые возникают только при реальном действии, поэтому без маленького живого этапа не обойтись.",
+      "related": [
+        "agents.kill-switch",
+        "sysdesign.staged-rollout",
+        "platform.canary-release",
+        "evals.online-sampling"
+      ],
+      "refs": [
+        {
+          "title": "AWS documentation. Shadow tests (Amazon SageMaker AI)",
+          "url": "https://docs.aws.amazon.com/sagemaker/latest/dg/shadow-tests.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Google SRE Workbook. Chapter 16: Canarying Releases",
+          "url": "https://sre.google/workbook/canarying-releases/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.kill-switch",
+      "module": "agents",
+      "term": "Kill switch",
+      "termRu": "Аварийный выключатель",
+      "level": 2,
+      "what": "A control outside the agent that stops it or removes its write access at once, for one tool, one customer or everything, without deploying code. Running work stops at a safe point and can be resumed or handed to people.",
+      "when": "Build it before launch for any agent that can act. Pull it when error rates spike, when a tool or an upstream system misbehaves, or when an attack is suspected.",
+      "cost": "Someone must own the decision and be reachable, and the switch must be tested, or it fails when it is needed. Stopping mid-task can leave partial work that needs compensation or manual completion.",
+      "scenario": "At 2 a.m. an agent starts sending emails with the wrong details to customers. The on-call engineer can only roll back by deploying, which takes forty minutes. What should have been in place?",
+      "example": "NIST's AI RMF (MANAGE 2.4) expects mechanisms and named roles to supersede, disengage or deactivate an AI system. LangGraph can drain a run at the next super-step and save a checkpoint to resume from.",
+      "ru": "Выключатель – это управление вне агента, которое сразу останавливает его или отбирает право записи: для одного инструмента, одного клиента или целиком, без выкладки кода. Работа в процессе останавливается в безопасной точке и потом продолжается или уходит людям. Важны три вещи: у выключателя есть владелец, его регулярно проверяют, и заранее решено, что делать с недоделанной работой. Удобное место для него – шлюз инструментов: агент не может его обойти.",
+      "related": [
+        "agents.shadow-mode",
+        "agents.agent-audit-log",
+        "agents.compensation",
+        "platform.incident-response"
+      ],
+      "refs": [
+        {
+          "title": "NIST AI Resource Center. AI RMF Playbook: Manage",
+          "url": "https://airc.nist.gov/airmf-resources/playbook/manage/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "LangGraph documentation. Fault tolerance",
+          "url": "https://docs.langchain.com/oss/python/langgraph/fault-tolerance",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "AWS documentation. Policy in Amazon Bedrock AgentCore",
+          "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.agent-audit-log",
+      "module": "agents",
+      "term": "Agent audit log",
+      "termRu": "Журнал аудита агента",
+      "level": 2,
+      "what": "A tamper-resistant record of every action that matters. It shows on whose behalf the agent acted, which agent and version, which tool and parameters, who approved it, what happened, and the trace that led there.",
+      "when": "Use it for any agent that writes to systems of record, handles personal data or works in a regulated setting, so that every action can be explained and challenged later.",
+      "cost": "The log holds sensitive data, so it needs masking, access control and a retention policy. Logging only final answers, or acting through one shared service account, makes the trail useless.",
+      "scenario": "A customer disputes a refund the assistant issued three weeks ago. Legal asks who authorised it, what the model saw and which prompt version was live. What must already exist?",
+      "example": "The MCP specification asks clients to log tool usage for audit purposes. AgentCore Policy logs each allow or deny decision so that security teams can review agent behaviour.",
+      "ru": "Журнал аудита отвечает на вопрос «кто, что, от чьего имени и почему». По каждому значимому действию: пользователь, агент и его версия, инструмент и параметры, кто одобрил, результат и ссылка на трассу. Это не то же самое, что отладочная трасса: аудит неизменяемый, с ограниченным доступом и сроком хранения. Подвохи: в журнале персональные данные, их маскируют; общая служебная учётная запись делает журнал бесполезным, потому что не видно, кто стоит за действием.",
+      "related": [
+        "agents.human-approval",
+        "security.security-audit-log",
+        "platform.tracing",
+        "au-rules.contestability"
+      ],
+      "refs": [
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Tools",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/server/tools",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "AWS documentation. Policy in Amazon Bedrock AgentCore",
+          "url": "https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/policy.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM06:2025 Excessive Agency",
+          "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "agents.trajectory-testing",
+      "module": "agents",
+      "term": "Trajectory tests",
+      "termRu": "Тесты траектории",
+      "level": 3,
+      "what": "Tests that check the path an agent took, not only its final state. They look at which tools it called and with what arguments, the order where order matters, the steps and money it used, and any rule it broke on the way.",
+      "when": "Use them when a correct-looking result can hide a bad path, such as a refund issued without the required lookup, or when steps and cost must stay within limits.",
+      "cost": "Rigid checks on an exact sequence of steps break when the agent finds another valid path, so assert rules and invariants instead of one script. Runs vary, so each test needs several trials.",
+      "scenario": "An agent passes every end-state test, yet in production it sometimes approves refunds before it checks the order history. The final records look correct. What kind of test would have caught this?",
+      "example": "Anthropic's 2026 guide to agent evals warns that checks on exact step sequences make brittle tests. It also uses pass^k, the chance that all k trials succeed: 75 per cent per trial gives about 42 per cent over three.",
+      "ru": "Тест траектории проверяет путь агента, а не только итог: какие инструменты вызваны, с какими аргументами, соблюдён ли нужный порядок, сколько было шагов и денег, не нарушено ли правило по дороге. Нужен, когда правильный на вид итог скрывает плохой путь, например возврат денег без обязательной проверки. Подвох: жёсткая проверка точной последовательности ломается, когда агент находит другой верный путь, поэтому проверяют правила и инварианты. Подробно – в модуле evals.",
+      "related": [
+        "evals.trajectory-eval",
+        "evals.outcome-eval",
+        "evals.eval-variance",
+        "agents.agent-audit-log"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Yao et al. (2024). τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
+          "url": "https://arxiv.org/abs/2406.12045",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    }
+  ]
+}

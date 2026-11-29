@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 1,
+  "questions": {
+    "__QUESTION_ID__": {
+      "level": "partial",
+      "have": ["Made-up fact for tests: a demo service answered 120 sample questions with citations."],
+      "gaps": ["Made-up gap for tests: no load test above 10 requests per second."],
+      "gapPhrase": "Made-up honest phrase: I have not run this at scale yet, so here is how I would measure it first.",
+      "stories": ["demo-story"],
+      "sourceRu": "Выдуманный источник для сквозного теста.",
+      "askRu": ["Выдуманный вопрос для сквозного теста?"]
+    }
+  },
+  "stories": {
+    "demo-story": {
+      "title": "Made-up demo story for tests",
+      "situation": "A demo team needed answers from a small document set.",
+      "task": "Make the answers traceable to their sources.",
+      "action": "Added citations and a check that each claim is supported.",
+      "result": "Every answer in the demo showed its source."
+    }
+  }
+}

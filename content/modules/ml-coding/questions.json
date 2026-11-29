@@ -1,0 +1,176 @@
+{
+  "module": "ml-coding",
+  "questions": [
+    {
+      "id": "au55.q01",
+      "module": "ml-coding",
+      "source": {
+        "id": "au55",
+        "ref": "Q01"
+      },
+      "evidence": "reported",
+      "kind": "design",
+      "minutes": 10,
+      "question": "Image search results for a query such as 'bodybuilder' are heavily skewed by gender, because the library holds roughly fifty images of men for every image of a woman, and hand-curation cannot keep up. Propose a general fix you could ship today, sketch the re-ranking logic, and explain how you would measure the effect.",
+      "questionRu": "Поиск картинок по запросу вроде «bodybuilder» перекошен по полу: в библиотеке на одно женское изображение около пятидесяти мужских, а ручная правка не масштабируется. Предложи общее решение, которое можно выкатить сегодня, набросай переранжирование и объясни, как измерить эффект.",
+      "employerType": "product",
+      "employer": "Canva",
+      "role": "Senior ML Engineer",
+      "year": 2025,
+      "hub": "sydney",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q02",
+      "module": "ml-coding",
+      "source": {
+        "id": "au55",
+        "ref": "Q02"
+      },
+      "evidence": "reported",
+      "kind": "behavioural",
+      "minutes": 5,
+      "question": "One round lets you use an AI coding tool to optimise an ML recommendation task; a later round asks you to write a model with no AI help. How do you approach each?",
+      "questionRu": "В одном раунде дают ИИ-инструмент для кодинга и просят оптимизировать задачу рекомендаций, в другом – написать модель без ИИ. Как ты проходишь каждый?",
+      "employerType": "product",
+      "employer": "Canva",
+      "role": "Machine Learning Engineer",
+      "year": 2026,
+      "hub": "sydney",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q05",
+      "module": "ml-coding",
+      "source": {
+        "id": "au55",
+        "ref": "Q05"
+      },
+      "evidence": "reported",
+      "kind": "coding",
+      "minutes": 20,
+      "question": "Two tasks. Coding: implement a rate limiter. ML: build a classifier that sorts documents into two classes, and decide whether a document's relevance depends on the query.",
+      "questionRu": "Две задачи. Кодинг: написать ограничитель частоты запросов. ML: классифицировать документы на два класса и решить, зависит ли релевантность документа от запроса.",
+      "employerType": "product",
+      "employer": "Atlassian",
+      "role": "Senior ML Engineer",
+      "year": 2024,
+      "hub": "sydney",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q06",
+      "module": "ml-coding",
+      "source": {
+        "id": "au55",
+        "ref": "Q06"
+      },
+      "evidence": "reported",
+      "kind": "design",
+      "minutes": 20,
+      "question": "Design a web crawler that gathers data for training language models.",
+      "questionRu": "Спроектируй краулер, который собирает данные для обучения языковых моделей.",
+      "employerType": "startup",
+      "employer": "Relevance AI",
+      "role": "Senior Software Engineer",
+      "year": 2025,
+      "hub": "sydney",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q08",
+      "module": "ml-coding",
+      "source": {
+        "id": "au55",
+        "ref": "Q08"
+      },
+      "evidence": "reported",
+      "kind": "design",
+      "minutes": 20,
+      "question": "Walk through a two-tower model for large-scale recommendation: how would you design, train and serve it, with separate user and item towers?",
+      "questionRu": "Разбери two-tower модель для рекомендаций на большом масштабе: как спроектировать, обучить и выкатить её с отдельными башнями пользователя и объекта?",
+      "employerType": "product",
+      "employer": "Rokt",
+      "role": "Machine Learning Engineer",
+      "year": 2025,
+      "hub": "sydney",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q11",
+      "module": "ml-coding",
+      "source": {
+        "id": "au55",
+        "ref": "Q11"
+      },
+      "evidence": "reported",
+      "kind": "coding",
+      "minutes": 20,
+      "question": "Write k-means in plain Python, without ML libraries, and add a simple way to evaluate the result.",
+      "questionRu": "Напиши k-means на чистом Python, без ML-библиотек, и добавь простую оценку результата.",
+      "employerType": "product",
+      "employer": "Canva",
+      "role": "Senior Machine Learning Engineer",
+      "year": 2024,
+      "hub": "melbourne",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q12",
+      "module": "ml-coding",
+      "source": {
+        "id": "au55",
+        "ref": "Q12"
+      },
+      "evidence": "reported",
+      "kind": "coding",
+      "minutes": 20,
+      "question": "Live coding: implement a generalised Tic Tac Toe – a board of any size and a configurable number in a row to win.",
+      "questionRu": "Живой кодинг: напиши обобщённые крестики-нолики – поле любого размера и настраиваемая длина выигрышного ряда.",
+      "employerType": "product",
+      "employer": "Airwallex",
+      "hub": "melbourne",
+      "reconstructed": true,
+      "noteRu": "Формулировка восстановлена по названию карточки в оглавлении превью гайда («Generalised Tic Tac Toe, live»): текста вопроса в открытом доступе нет, у автора он может быть другим. Метка «со слов кандидата» выведена из подсчёта меток в посте автора, в превью её не видно.",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q18",
+      "module": "ml-coding",
+      "source": {
+        "id": "au55",
+        "ref": "Q18"
+      },
+      "evidence": "reported",
+      "kind": "coding",
+      "minutes": 10,
+      "question": "Several rounds give you an existing ML codebase with functions missing and ask you to complete them, then discuss a business problem. How do you handle both parts?",
+      "questionRu": "В нескольких раундах дают готовую ML-кодовую базу с пропущенными функциями, которые надо дописать, а затем обсуждают бизнес-задачу. Как ты проходишь обе части?",
+      "employerType": "product",
+      "employer": "Canva",
+      "role": "Machine Learning Engineer",
+      "year": 2024,
+      "hub": "brisbane",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q30",
+      "module": "ml-coding",
+      "source": {
+        "id": "au55",
+        "ref": "Q30"
+      },
+      "evidence": "reported",
+      "kind": "case",
+      "minutes": 20,
+      "question": "Take-home task: build a recommender on a public dataset, then present it to two data scientists.",
+      "questionRu": "Домашнее задание: построить рекомендательную систему на открытом датасете и представить её двум дата-сайентистам.",
+      "employerType": "enterprise",
+      "employer": "Wesfarmers",
+      "role": "Senior Data Scientist",
+      "year": 2024,
+      "hub": "perth",
+      "status": "stub"
+    }
+  ]
+}

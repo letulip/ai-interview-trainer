@@ -1,0 +1,1365 @@
+{
+  "module": "security",
+  "concepts": [
+    {
+      "id": "security.direct-prompt-injection",
+      "module": "security",
+      "term": "Direct prompt injection",
+      "termRu": "Прямая инъекция промпта",
+      "level": 1,
+      "what": "The application's own user types instructions that try to override the developer's rules: reveal the system prompt, pull out data held in the context, or misuse a tool.",
+      "when": "Assume it on every input a user can type into. It matters most when the model holds data or tools the user should not reach, because then the attack has something to win.",
+      "cost": "Prompt rules and input filters lower the success rate but never close the hole. The lasting fixes sit outside the model: no secrets in the prompt, and permissions checked in code.",
+      "scenario": "Users of a support chatbot keep posting its hidden instructions online, and one talked it into calling a refund tool it was only meant to describe. Where is the weakness, and where do you fix it?",
+      "example": "NIST AI 100-2 E2025 defines it as the primary user adding instructions on top of higher-trust ones, such as the system prompt. MITRE ATLAS lists it as the direct form of LLM Prompt Injection (AML.T0051).",
+      "ru": "Атакует сам пользователь: в своём сообщении он пишет инструкции, которые пытаются перебить правила разработчика – показать системный промпт, вытащить данные из контекста, вызвать не тот инструмент. Подвох в том, что системный промпт не граница безопасности: OWASP прямо советует не считать его секретом и не строить на нём контроль доступа. Поэтому секретов в промпте нет, а права проверяет код, а не модель.",
+      "related": [
+        "security.indirect-prompt-injection",
+        "security.jailbreak-vs-injection",
+        "security.least-privilege",
+        "llm.system-prompt"
+      ],
+      "refs": [
+        {
+          "title": "OWASP Gen AI Security Project. LLM01:2025 Prompt Injection",
+          "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM07:2025 System Prompt Leakage",
+          "url": "https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "MITRE ATLAS. AML.T0051 LLM Prompt Injection",
+          "url": "https://atlas.mitre.org/techniques/AML.T0051",
+          "accessed": "2026-11-29",
+          "note": "The page renders in a browser; plain HTTP fetchers get a 404 status. Same data: github.com/mitre-atlas/atlas-data, dist/v6/ATLAS-2026.11.yaml."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.indirect-prompt-injection",
+      "module": "security",
+      "term": "Indirect prompt injection",
+      "termRu": "Непрямая инъекция промпта",
+      "level": 2,
+      "what": "Instructions hidden in content that the model reads for the user – a web page, an email, a document, a tool result – take over its behaviour. The attacker never talks to the application.",
+      "when": "Treat it as the default threat for any RAG system or agent that reads outside content. The person harmed is usually the user who asked for the summary, not the attacker.",
+      "cost": "Models take data and instructions through one channel, so no prompt fully separates them. Real defences cost features: fewer tools, narrower context, more approvals.",
+      "scenario": "An assistant summarises incoming email and can also send mail. A message from an unknown sender asks it to forward the latest invoice to an outside address, and it does. What happened, and what do you change?",
+      "example": "Greshake et al. (2023) demonstrated it against Bing's GPT-4 chat and code-completion tools. As of the September 2026 ISM, ASD requires agents to treat retrieved content as untrusted all the way through (ISM-2158).",
+      "ru": "Атакующий не пишет в чат. Он кладёт инструкции туда, где их прочитает модель: на веб-страницу, в письмо, в PDF, в ответ инструмента. Модель получает данные и команды одним потоком текста и может принять чужой текст за задание. Страдает пользователь, который просто попросил пересказать письмо. ISM формулирует вывод прямо: разметка и чистка снижают риск, но не делают извлечённый текст доверенным. Значит, защищаться нужно ограничением того, что модель может сделать.",
+      "related": [
+        "security.direct-prompt-injection",
+        "security.data-instruction-separation",
+        "security.lethal-trifecta",
+        "security.corpus-poisoning",
+        "agents.mcp-tool-poisoning"
+      ],
+      "refs": [
+        {
+          "title": "Greshake et al. (2023). Not what you've signed up for: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection",
+          "url": "https://arxiv.org/abs/2302.12173",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM01:2025 Prompt Injection",
+          "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.jailbreak-vs-injection",
+      "module": "security",
+      "term": "Jailbreak versus injection",
+      "termRu": "Джейлбрейк и инъекция",
+      "level": 2,
+      "what": "A jailbreak tries to make the model drop its safety training and produce content it should refuse. A prompt injection tries to make the application do what its developer did not intend, such as leak data or misuse a tool.",
+      "when": "Use the distinction to choose defences and owners. Jailbreaks are mostly handled by model training and content filters. Injection is the application builder's problem and needs architecture.",
+      "cost": "Sources draw the line differently, and OWASP even calls jailbreaking a form of injection. If you treat injection as a content problem, you buy filters and leave tool permissions wide open.",
+      "scenario": "One bug report shows your assistant writing offensive jokes after a role-play prompt. Another shows it emailing a customer list after it read a web page. Are these the same kind of failure, and who owns each fix?",
+      "example": "NIST AI 100-2 E2025 describes a jailbreak as a direct prompting attack that gets around refusal behaviour. MITRE ATLAS tracks LLM Jailbreak (AML.T0054) separately from LLM Prompt Injection (AML.T0051).",
+      "ru": "Джейлбрейк – попытка заставить модель нарушить собственные правила безопасности и выдать то, от чего её отучили. Инъекция – попытка заставить приложение сделать то, чего не хотел разработчик: слить данные, вызвать инструмент. Источники проводят границу по-разному: OWASP считает джейлбрейк разновидностью инъекции, NIST и MITRE ведут их отдельно. Для инженера разница практическая. От джейлбрейка помогают обучение модели и фильтры, от инъекции – права, разделение контекстов и одобрение действий.",
+      "related": [
+        "security.direct-prompt-injection",
+        "security.guardrails",
+        "security.limit-blast-radius"
+      ],
+      "refs": [
+        {
+          "title": "OWASP Gen AI Security Project. LLM01:2025 Prompt Injection",
+          "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "MITRE ATLAS. AML.T0054 LLM Jailbreak",
+          "url": "https://atlas.mitre.org/techniques/AML.T0054",
+          "accessed": "2026-11-29",
+          "note": "The page renders in a browser; plain HTTP fetchers get a 404 status. Same data: github.com/mitre-atlas/atlas-data, dist/v6/ATLAS-2026.11.yaml."
+        },
+        {
+          "title": "MITRE ATLAS. AML.T0051 LLM Prompt Injection",
+          "url": "https://atlas.mitre.org/techniques/AML.T0051",
+          "accessed": "2026-11-29",
+          "note": "The page renders in a browser; plain HTTP fetchers get a 404 status. Same data: github.com/mitre-atlas/atlas-data, dist/v6/ATLAS-2026.11.yaml."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.lethal-trifecta",
+      "module": "security",
+      "term": "The lethal trifecta",
+      "termRu": "Смертельная тройка",
+      "level": 3,
+      "what": "An agent that has access to private data, is exposed to untrusted content and can communicate externally can be tricked into sending that data to an attacker. Simon Willison coined the term in 2025.",
+      "when": "Use it as a review check for every agent, especially one assembled from several tools or MCP servers. If all three legs meet in one context, remove one leg for that task.",
+      "cost": "Each leg is usually a feature people want: reading mail, browsing, sending messages. Cutting one makes the agent less useful, and all three can hide inside a single tool.",
+      "scenario": "An agent can search the company drive, read any web page and call any HTTP endpoint. A reviewer refuses to sign off even though every tool has its own access check. What is the reviewer worried about?",
+      "example": "An inbox assistant that reads mail (private data), opens a link found inside a message (untrusted content) and loads images from any URL (outbound channel) has all three legs at once.",
+      "ru": "Термин Саймона Уиллисона (2025): опасно, когда в одной системе сходятся три вещи – доступ к приватным данным, недоверенный контент и канал наружу. Тогда одна инъекция в контенте может отправить данные атакующему. Подвох в том, что каждая нога по отдельности – полезная функция, а сходятся они незаметно, особенно когда агент собран из чужих инструментов. Обнаружение атак тут не спасает. Надёжнее разорвать одну ногу для конкретной задачи; исторически вендоры чаще всего закрывали именно канал наружу.",
+      "related": [
+        "security.exfiltration-channels",
+        "security.limit-blast-radius",
+        "security.indirect-prompt-injection",
+        "security.egress-control"
+      ],
+      "refs": [
+        {
+          "title": "Willison S. (2025). The lethal trifecta for AI agents: private data, untrusted content, and external communication",
+          "url": "https://simonwillison.net/2025/Jun/16/the-lethal-trifecta/",
+          "accessed": "2026-11-29",
+          "note": "Blog post cited as the origin of the term."
+        },
+        {
+          "title": "Debenedetti et al. (2025). Defeating Prompt Injections by Design",
+          "url": "https://arxiv.org/abs/2503.18813",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Beurer-Kellner et al. (2025). Design Patterns for Securing LLM Agents against Prompt Injections",
+          "url": "https://arxiv.org/abs/2506.08837",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM06:2025 Excessive Agency",
+          "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.limit-blast-radius",
+      "module": "security",
+      "term": "Limit the blast radius",
+      "termRu": "Ограничение радиуса поражения",
+      "level": 3,
+      "what": "Design as if an injection will succeed, and decide in advance what the fooled model can reach: which data, which tools, and which actions it may take without a human.",
+      "when": "Use it whenever the model reads untrusted content, which is almost always. It is the core of a good answer to the question of how you stop prompt injection.",
+      "cost": "Narrow permissions, split contexts and approvals cost features and speed. The team has to accept that some tasks stay read-only or manual.",
+      "scenario": "A support agent reads customer tickets and can restart services and change account settings in production. Testing cannot rule out that a crafted ticket takes control of it. Assuming one does, what should the agent still be able to reach, and what do you take away before launch?",
+      "example": "NIST AI 100-2 E2025 lists it among mitigations: because current defences do not fully protect, designers may assume injection is possible once a model sees untrusted input, for example by giving several models different permissions.",
+      "ru": "Главный тезис модуля: инъекцию нельзя надёжно поймать, поэтому заранее решают, что сможет сделать уже обманутая модель. Минимум инструментов, права пользователя, а не сервиса, запись только через одобрение человека, никаких каналов наружу рядом с приватными данными. Цена – часть задач остаётся медленнее или вручную. На интервью это звучит так: «я исхожу из того, что атака пройдёт, и вот что она тогда сможет сделать».",
+      "related": [
+        "security.least-privilege",
+        "security.lethal-trifecta",
+        "security.approval-binding",
+        "security.injection-detection"
+      ],
+      "refs": [
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Beurer-Kellner et al. (2025). Design Patterns for Securing LLM Agents against Prompt Injections",
+          "url": "https://arxiv.org/abs/2506.08837",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "ASD's ACSC, CISA, NSA and partners (2026). Careful adoption of agentic AI services",
+          "url": "https://www.cyber.gov.au/publication/careful-adoption-of-agentic-ai-services",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Same guidance as a PDF from NCSC-NZ: https://www.ncsc.govt.nz/assets/guidance/Documents/Careful-adoption-of-agentic-AI-services_FINAL.pdf"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.data-instruction-separation",
+      "module": "security",
+      "term": "Separating data from instructions",
+      "termRu": "Отделение данных от инструкций",
+      "level": 2,
+      "what": "Mark untrusted text so the model can tell it from instructions – delimiters, a marker character woven through the text, or an encoding – and tell the model never to follow instructions inside it.",
+      "when": "Apply it to every retrieved document, email and tool result as a cheap first layer. It lowers attack success, so it belongs in the design, but only as one layer.",
+      "cost": "It is a hint to the model, not a boundary. An attacker who knows a fixed delimiter or marker can get round it, so the marker should change per request, and encoding can hurt task quality on weaker models.",
+      "scenario": "Your RAG prompt pastes retrieved passages right after the instructions. In testing, one planted sentence in a passage changes the answer format. What is the cheapest first change, and why is it not enough on its own?",
+      "example": "In Hines et al. (2024), weaving a marker character through the document cut attack success on a summarisation task from about 50% to about 3% with GPT-3.5-Turbo.",
+      "ru": "Недоверенный текст оборачивают так, чтобы модель видела, где кончаются команды и начинаются данные: разделители, символ-метка между словами, кодирование, плюс правило в системном промпте не выполнять инструкции из данных. Это заметно снижает успех атак, но остаётся подсказкой модели, а не стеной: разделители можно подделать, а кодирование портит качество на слабых моделях. ASD в ISM пишет прямо: разметка и чистка не делают извлечённый текст доверенным. Поэтому это первый слой, а не защита.",
+      "related": [
+        "security.indirect-prompt-injection",
+        "security.dual-model-pattern",
+        "security.injection-detection",
+        "llm.chat-template"
+      ],
+      "refs": [
+        {
+          "title": "Hines et al. (2024). Defending Against Indirect Prompt Injection Attacks With Spotlighting",
+          "url": "https://arxiv.org/abs/2403.14720",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "Wallace et al. (2024). The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions",
+          "url": "https://arxiv.org/abs/2404.13208",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.dual-model-pattern",
+      "module": "security",
+      "term": "Dual-model pattern",
+      "termRu": "Схема с двумя моделями",
+      "level": 3,
+      "what": "A privileged model plans and calls tools but never reads untrusted text. A quarantined model reads that text but has no tools. Ordinary code passes results between them as references, such as variable names.",
+      "when": "Use it for assistants that must act on untrusted content, such as an email agent. Simon Willison proposed it in 2023 under the name Dual LLM pattern.",
+      "cost": "It is more work to build and gives a clumsier user experience. The plan is protected, but values pulled from untrusted text can still steer tool arguments, such as who receives an email.",
+      "scenario": "An email assistant must summarise unread messages and then act on the user's request. You want a design where text inside an email can never choose which tool runs. How do you structure the assistant so that this holds?",
+      "example": "CaMeL (Debenedetti et al., 2025) builds on it: the privileged model writes a program, an interpreter tracks where each value came from, and a policy check runs before every tool call. It solved 77% of AgentDojo tasks securely, against 84% undefended.",
+      "ru": "Идея Саймона Уиллисона (2023): привилегированная модель видит только запрос пользователя и управляет инструментами, карантинная читает недоверенный текст и инструментов не имеет. Между ними обычный код, который передаёт не текст, а ссылки на значения. Подвох нашли позже, в работе CaMeL: порядок действий защищён, но значения из письма всё ещё могут подменить аргументы, например адресата. Поэтому CaMeL добавляет отслеживание происхождения данных и проверку политик перед каждым вызовом инструмента.",
+      "related": [
+        "security.limit-blast-radius",
+        "security.lethal-trifecta",
+        "security.data-instruction-separation",
+        "agents.plan-then-execute"
+      ],
+      "refs": [
+        {
+          "title": "Willison S. (2023). The Dual LLM pattern for building AI assistants that can resist prompt injection",
+          "url": "https://simonwillison.net/2023/Apr/25/dual-llm-pattern/",
+          "accessed": "2026-11-29",
+          "note": "Blog post cited as the origin of the pattern."
+        },
+        {
+          "title": "Debenedetti et al. (2025). Defeating Prompt Injections by Design",
+          "url": "https://arxiv.org/abs/2503.18813",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Beurer-Kellner et al. (2025). Design Patterns for Securing LLM Agents against Prompt Injections",
+          "url": "https://arxiv.org/abs/2506.08837",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.injection-detection",
+      "module": "security",
+      "term": "Injection detection as a signal",
+      "termRu": "Детектор инъекций как сигнал",
+      "level": 2,
+      "what": "A classifier or a second model scores user input, retrieved documents and tool results for injection attempts. Its verdict feeds logging, alerts and sometimes blocking, but it is never the only control.",
+      "when": "Use it to monitor, to raise the attacker's cost, and to switch a suspicious session to stricter handling. Never use it as a reason to give an agent wider permissions.",
+      "cost": "It misses new and adaptive attacks and can fail together with the main model. False positives block real users, and every scan adds latency and cost.",
+      "scenario": "A vendor demo shows a filter that blocks 95% of known injection prompts. Your manager concludes that the agent can now safely get write access to the CRM. How do you respond?",
+      "example": "As of the September 2026 ISM, ASD requires generative AI apps to check prompts for adversarial input (ISM-1924). Azure's Prompt Shields docs note that a clean result does not make a document trustworthy.",
+      "ru": "Детектор – классификатор или вторая модель – ищет признаки инъекции во вводе, документах и ответах инструментов. Он полезен как сигнал: записать, поднять тревогу, перевести сессию в строгий режим, иногда заблокировать. Но он эвристический: новые и адаптивные атаки проходят, а ошибки детектора и основной модели могут совпадать. ISM такую проверку требует, а NIST и исследователи прямо пишут, что гарантий она не даёт. Поэтому права агента не расширяют из-за того, что «детектор есть».",
+      "related": [
+        "security.guardrails",
+        "security.limit-blast-radius",
+        "security.injection-tests-in-ci",
+        "cloud.azure-content-safety"
+      ],
+      "refs": [
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Beurer-Kellner et al. (2025). Design Patterns for Securing LLM Agents against Prompt Injections",
+          "url": "https://arxiv.org/abs/2506.08837",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Prompt Shields in Azure AI Content Safety",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.guardrails",
+      "module": "security",
+      "term": "Guardrails",
+      "termRu": "Входные и выходные фильтры",
+      "level": 1,
+      "what": "Checks that run outside the model on its inputs and outputs: prompt-attack and content classifiers, PII detectors, topic and format rules. They can flag, mask or block.",
+      "when": "Use them as a baseline layer on every user-facing LLM feature, and wherever a rule must hold whatever the prompt says, such as masking card numbers in replies.",
+      "cost": "Each check adds latency and false positives, and none catches everything. Some inputs are never checked: tool results, tool definitions or tool-call arguments, depending on the filter. Read the docs rather than assume.",
+      "scenario": "Legal asks you to guarantee that the customer chatbot never shows a card number and never discusses competitors. What do you put around the model, and what can you honestly promise?",
+      "example": "As of November 2026, the prompt attack filter in Amazon Bedrock Guardrails does not evaluate tool results, and on Azure, Foundry guardrails leave document attack detection off by default.",
+      "ru": "Проверки вокруг модели, а не внутри неё: на входе ищут атаки на промпт и запрещённые темы, на выходе – персональные данные, токсичность, нарушение формата. Действие – пометить, замаскировать или заблокировать. Это нужный базовый слой, но не стена: у фильтров есть ложные срабатывания и слепые зоны. На ноябрь 2026 года в Bedrock фильтр атак на промпт вообще не смотрит ответы и описания инструментов, а фильтр персональных данных – аргументы вызовов. В Azure проверка документов на атаки по умолчанию выключена. Поэтому документацию читают, а не предполагают.",
+      "related": [
+        "security.injection-detection",
+        "security.pii-redaction",
+        "security.untrusted-output",
+        "cloud.bedrock-guardrails",
+        "cloud.azure-content-safety",
+        "platform.gateway-policies"
+      ],
+      "refs": [
+        {
+          "title": "AWS documentation. Detect prompt attacks with Amazon Bedrock Guardrails",
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-prompt-attack.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "AWS documentation. Remove PII from conversations by using sensitive information filters (Amazon Bedrock Guardrails)",
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Prompt Shields in Azure AI Content Safety",
+          "url": "https://learn.microsoft.com/en-us/azure/ai-services/content-safety/concepts/jailbreak-detection",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.least-privilege",
+      "module": "security",
+      "term": "Least privilege for tools",
+      "termRu": "Минимальные права для инструментов",
+      "level": 2,
+      "what": "Give the agent only the tools its task needs, each tool only the functions it needs, and each downstream account only the access it needs: read-only wherever reading is enough.",
+      "when": "Apply it when you design the tool set, before any prompt work. It is the cheapest way to shrink what a fooled or confused model can do.",
+      "cost": "More, narrower tools to build and maintain, and more scope requests over time. Generic tools such as 'run a shell command' or 'fetch any URL' are tempting and break the rule at once.",
+      "scenario": "An agent that only summarises the inbox was built on a mail plug-in that can also send, delete and forward. Nothing has gone wrong yet. What do you change before launch?",
+      "example": "As of the September 2026 ISM, ASD requires agentic AI apps to get only the tools, functions and permissions their purpose needs (ISM-2156). OWASP suggests a read-only mail scope for a summariser.",
+      "ru": "Агенту дают только нужные инструменты, инструменту – только нужные функции, учётной записи за инструментом – только нужный доступ. Если задача – читать почту, отправка не подключается вовсе. Это дешевле и надёжнее любой работы с промптом: чего у агента нет, того и инъекция не сделает. Ловушка – универсальные инструменты вроде «выполни команду» или «открой любой адрес»: они удобны и сразу ломают принцип. В MCP то же правило касается областей доступа токена.",
+      "related": [
+        "security.delegated-identity",
+        "security.limit-blast-radius",
+        "agents.tool-design",
+        "agents.risk-tiers",
+        "cloud.iam-roles"
+      ],
+      "refs": [
+        {
+          "title": "OWASP Gen AI Security Project. LLM06:2025 Excessive Agency",
+          "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "Model Context Protocol (2026-07-28). Security Best Practices",
+          "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.delegated-identity",
+      "module": "security",
+      "term": "Delegated user identity",
+      "termRu": "Действие от имени пользователя",
+      "level": 3,
+      "what": "The agent calls downstream systems with a token that represents the user and is narrowed to the task, so each system applies that user's own permissions and logs that user's name.",
+      "when": "Use it whenever an agent acts for different users against enterprise systems. With a shared service account, any user can reach whatever the agent can reach.",
+      "cost": "Token exchange, consent and expiry add moving parts, and not every downstream system supports delegation. Background jobs with no user present need their own narrow app identity.",
+      "scenario": "Your agent uses one service account that can read every HR record. A junior employee asks it for a colleague's salary and gets the answer. What is the design flaw, and what replaces it?",
+      "example": "As of the September 2026 ISM, a tool called by an agent must pass both the user's access controls and the agent's task-scoped authorisation, and gets only what both allow (ISM-2157).",
+      "ru": "Агент ходит в системы не под общей сервисной учётной записью, а с токеном, который представляет конкретного пользователя и сужен под задачу. Тогда каждая система сама применяет права этого человека и пишет в журнал его имя. ISM требует, чтобы права агента были пересечением прав пользователя и прав агента на задачу. В OAuth для этого есть обмен токенов (RFC 8693) и поток on-behalf-of. Подвох – фоновые задачи без пользователя: им нужна отдельная узкая учётная запись, а не сохранённый чужой токен.",
+      "related": [
+        "security.least-privilege",
+        "security.approval-binding",
+        "security.secrets-handling",
+        "agents.mcp-authorization",
+        "cloud.entra-id-and-managed-identity",
+        "rag.permission-aware-retrieval"
+      ],
+      "refs": [
+        {
+          "title": "IETF RFC 8693 (2020). OAuth 2.0 Token Exchange",
+          "url": "https://www.rfc-editor.org/rfc/rfc8693.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Microsoft identity platform and OAuth 2.0 On-Behalf-Of flow",
+          "url": "https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-on-behalf-of-flow",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "Model Context Protocol specification (2026-07-28). Authorization",
+          "url": "https://modelcontextprotocol.io/specification/2026-07-28/basic/authorization",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.approval-binding",
+      "module": "security",
+      "term": "Approval bound to exact parameters",
+      "termRu": "Одобрение, привязанное к параметрам",
+      "level": 3,
+      "what": "A human approval covers one exact action – the tool, every argument and the target – shown from the actual request. The executor checks that what runs is what was approved, and any change voids it.",
+      "when": "Use it for irreversible or high-impact actions: payments, outside email, deletions, permission changes. A general 'let the agent continue' approval protects almost nothing.",
+      "cost": "Approvals slow work and cause fatigue, so keep them rare and easy to read. You also need single-use, expiring approval records and a check at execution time.",
+      "scenario": "A user approves 'send the summary to the client'. Between approval and sending, the agent reads another email and changes the recipient. The message goes out to the new address. What was missing?",
+      "example": "Payments law uses the same idea. EU Regulation 2018/389 requires the authentication code to match the amount and payee the payer agreed to, and any change to either invalidates it.",
+      "ru": "Одобрение даётся не «агенту вообще», а одному конкретному действию: какой инструмент, с какими аргументами, над каким объектом. Человеку показывают параметры из самого запроса, а не пересказ модели. Исполнитель перед запуском сверяет, что выполняется ровно одобренное: сменился адресат или сумма – одобрение недействительно. Так устроено подтверждение платежей в ЕС: код привязан к сумме и получателю. Цена – усталость от подтверждений, поэтому их просят только для необратимых и дорогих действий.",
+      "related": [
+        "agents.human-approval",
+        "agents.langgraph-interrupt",
+        "agents.idempotency",
+        "security.delegated-identity",
+        "security.security-audit-log"
+      ],
+      "refs": [
+        {
+          "title": "Commission Delegated Regulation (EU) 2018/389, regulatory technical standards for strong customer authentication, Article 5 Dynamic linking",
+          "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/HTML/?uri=CELEX:32018R0389",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM06:2025 Excessive Agency",
+          "url": "https://genai.owasp.org/llmrisk/llm062025-excessive-agency/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "ASD's ACSC, CISA, NSA and partners (2026). Careful adoption of agentic AI services",
+          "url": "https://www.cyber.gov.au/publication/careful-adoption-of-agentic-ai-services",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Same guidance as a PDF from NCSC-NZ: https://www.ncsc.govt.nz/assets/guidance/Documents/Careful-adoption-of-agentic-AI-services_FINAL.pdf"
+        },
+        {
+          "title": "Debenedetti et al. (2025). Defeating Prompt Injections by Design",
+          "url": "https://arxiv.org/abs/2503.18813",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.tenant-isolation",
+      "module": "security",
+      "term": "Tenant isolation",
+      "termRu": "Изоляция клиентов",
+      "level": 2,
+      "what": "Each customer's documents, indexes, caches, agent memory and logs are kept apart, so that one tenant's request can never retrieve or reveal another tenant's content.",
+      "when": "Use it in any SaaS product or shared platform that serves several organisations from one deployment, including shared vector stores and response caches.",
+      "cost": "Separate stores per tenant cost more and are harder to run. A shared store with a tenant filter is cheaper, but one missing filter leaks data between customers.",
+      "scenario": "Two competing firms use your contract assistant, and both firms' documents sit in one vector database. One firm gets a clause from the other's contract in an answer. What should the design have guaranteed?",
+      "example": "OWASP LLM08:2025 lists leakage between user groups that share one vector database and recommends permission-aware stores with strict logical partitioning of datasets.",
+      "ru": "Данные каждого клиента – документы, индексы, кэши, память агента, журналы – разделены так, что запрос одного клиента не может достать чужое. Самое надёжное – отдельные хранилища на клиента, самое дешёвое – общее хранилище с фильтром по клиенту. Подвох общего варианта: один забытый фильтр, общий кэш ответов или идентификатор клиента, взятый из запроса, а не из проверенного токена, – и утечка между компаниями. Рекомендации MCP советуют привязывать состояние к пользователю, взятому из проверенного токена, а не из запроса.",
+      "related": [
+        "rag.permission-aware-retrieval",
+        "sysdesign.multi-tenancy-models",
+        "rag.answer-cache",
+        "security.delegated-identity"
+      ],
+      "refs": [
+        {
+          "title": "OWASP Gen AI Security Project. LLM08:2025 Vector and Embedding Weaknesses",
+          "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Model Context Protocol (2026-07-28). Security Best Practices",
+          "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.secrets-handling",
+      "module": "security",
+      "term": "Secrets handling",
+      "termRu": "Работа с секретами",
+      "level": 2,
+      "what": "Credentials live in a secrets manager, are injected into the tool's code at call time and expire quickly. They never appear in prompts, model context, tool descriptions or logs.",
+      "when": "Use it for every API key, database password and token that an agent's tools need. The model needs to know that a tool exists, never how the tool signs in.",
+      "cost": "A secrets manager, rotation and lease renewal add work and a dependency. A static key pasted into config is faster today and becomes tomorrow's breach.",
+      "scenario": "A security scan finds the same long-lived database password in an agent's tool descriptions, in its config file and in last month's request logs. Nobody can say who has seen it. What should the design have been, and what do you do first?",
+      "example": "In HashiCorp Vault every dynamic secret has a lease with a time-to-live. During an incident, operators can revoke all secrets issued under one path in a single action.",
+      "ru": "Ключи и пароли хранятся в менеджере секретов, подставляются кодом инструмента в момент вызова и живут недолго. Модель знает, что инструмент есть, но не знает, как он входит в систему. Всё, что попало в промпт, считается раскрытым: OWASP прямо советует не класть учётные данные в системный промпт. Плюс динамических секретов: при инциденте их можно разом отозвать, а не искать по конфигам. ISM к тому же требует ловить секреты при коммите в репозиторий.",
+      "related": [
+        "security.delegated-identity",
+        "security.least-privilege",
+        "security.pii-redaction",
+        "cloud.entra-id-and-managed-identity"
+      ],
+      "refs": [
+        {
+          "title": "OWASP Cheat Sheet Series. Secrets Management Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "HashiCorp Vault documentation. Lease, Renew, and Revoke",
+          "url": "https://developer.hashicorp.com/vault/docs/concepts/lease",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM07:2025 System Prompt Leakage",
+          "url": "https://genai.owasp.org/llmrisk/llm072025-system-prompt-leakage/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.exfiltration-channels",
+      "module": "security",
+      "term": "Exfiltration channels",
+      "termRu": "Каналы утечки",
+      "level": 3,
+      "what": "Every route by which a fooled model can move data out: an image or link whose URL carries the data, a tool call to an outside address, an email, a shared file, or a web request made by a tool.",
+      "when": "List them in the threat model of every assistant that sees private data. After an injection finding, close the channel the data would leave by: that fix holds whatever text gets in.",
+      "cost": "Many channels are features users want: links, images, web fetch, email. Some are easy to miss, such as markdown that the chat client renders on its own.",
+      "scenario": "Your chat assistant has no external tools, yet a tester shows that private data reached their server after the assistant summarised a planted document. The answer looked harmless. How could the data leave?",
+      "example": "MITRE ATLAS records a case where an injection made a chat assistant output a markdown image whose URL carried the user's chat history to the attacker's server.",
+      "ru": "Канал утечки – любой путь, которым обманутая модель вынесет данные: картинка или ссылка с данными в адресе, вызов инструмента на внешний адрес, письмо, общая папка. Самый коварный – отрисовка: клиент сам загружает картинку из ответа модели, и данные уходят в параметрах адреса без всяких инструментов. Поэтому в модели угроз перечисляют все каналы и закрывают лишние: картинки только с разрешённых доменов через политику CSP, ссылки без параметров, сетевые вызовы только по списку разрешённых адресов.",
+      "related": [
+        "security.lethal-trifecta",
+        "security.egress-control",
+        "security.untrusted-output",
+        "security.indirect-prompt-injection"
+      ],
+      "refs": [
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "MITRE ATLAS. AML.T0051 LLM Prompt Injection (procedure examples)",
+          "url": "https://atlas.mitre.org/techniques/AML.T0051",
+          "accessed": "2026-11-29",
+          "note": "The page renders in a browser; plain HTTP fetchers get a 404 status. Same data: github.com/mitre-atlas/atlas-data, dist/v6/ATLAS-2026.11.yaml."
+        },
+        {
+          "title": "MDN Web Docs. Content-Security-Policy: img-src directive",
+          "url": "https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/img-src",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.egress-control",
+      "module": "security",
+      "term": "Egress control",
+      "termRu": "Контроль исходящего трафика",
+      "level": 2,
+      "what": "Outbound network traffic from the agent, its tools and its sandbox is denied by default and allowed only to listed destinations, usually through a proxy that logs every request.",
+      "when": "Use it for code-execution sandboxes, browsing tools and any server-side part that fetches URLs chosen by a model or by an outside party.",
+      "cost": "Allow-lists need upkeep and break features that fetch arbitrary pages. Kubernetes network policies work on IP addresses and ports, not domain names, so domain rules need a proxy.",
+      "scenario": "A code-interpreter tool runs model-written Python in a container. Security worries that the code could post files to any server on the internet or reach internal services. What network design do you propose?",
+      "example": "Against server-side request forgery, the MCP security guidance suggests egress proxies and blocking private and cloud metadata addresses. In Kubernetes, a pod is isolated for egress once a policy of type Egress selects it.",
+      "ru": "Исходящий трафик агента, его инструментов и песочницы по умолчанию запрещён и разрешён только на перечисленные адреса, обычно через прокси, который пишет каждый запрос в журнал. Это разом закрывает целый класс каналов утечки и защищает от запросов к внутренним адресам и к сервису метаданных облака. Подвох: сетевые политики Kubernetes работают с IP и портами, а не с доменами, и действуют, только если сетевой плагин их поддерживает. Для правил по доменам нужен прокси.",
+      "related": [
+        "security.exfiltration-channels",
+        "security.lethal-trifecta",
+        "security.air-gapped-delivery",
+        "cloud.azure-private-networking"
+      ],
+      "refs": [
+        {
+          "title": "Model Context Protocol (2026-07-28). Security Best Practices",
+          "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Kubernetes documentation. Network Policies",
+          "url": "https://kubernetes.io/docs/concepts/services-networking/network-policies/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "ASD's ACSC, NSA and partners (2024). Deploying AI systems securely",
+          "url": "https://www.cyber.gov.au/publication/deploying-ai-systems-securely",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Same guidance as a PDF from NCSC-NZ: https://www.ncsc.govt.nz/assets/guidance/Documents/csi-deploying-ai-systems-securely.pdf"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.pii-redaction",
+      "module": "security",
+      "term": "PII redaction",
+      "termRu": "Маскирование персональных данных",
+      "level": 2,
+      "what": "Detect personal information and replace it with a placeholder or token before it reaches a model, a trace, a log or an evaluation set, keeping the original only where the process truly needs it.",
+      "when": "Use it on prompts sent to outside models, on stored traces and logs, and on any production data copied into test or evaluation sets.",
+      "cost": "Detection is probabilistic and misses things, and some filters check plain text only. Masking can break the task, and filters often skip logs, tool arguments and tool results.",
+      "scenario": "Your team keeps full prompts and responses in tracing for debugging. A privacy review finds customers' phone numbers and medical details in a trace store that thirty engineers can read. What do you change?",
+      "example": "As of November 2026, Bedrock Guardrails masking does not reach model invocation logs, which keep the original request. OpenTelemetry's GenAI conventions say message content should not be captured by default.",
+      "ru": "Персональные данные находят и заменяют меткой или токеном до того, как они попадут в модель, трассу, журнал или набор для оценки. Подвох в двух местах. Первое: детекторы вероятностные и пропускают – Presidio прямо пишет, что гарантии найти всё нет, а фильтр Bedrock проверяет только текст. Второе: фильтр стоит на входе и выходе модели, а журналы вызовов, аргументы инструментов и трассы идут мимо него. Поэтому содержимое сообщений в трассы по умолчанию не пишут, а доступ к ним сужают.",
+      "related": [
+        "security.guardrails",
+        "security.secrets-handling",
+        "platform.trace-privacy",
+        "au-rules.app-11-security",
+        "au-rules.privacy-act-and-apps"
+      ],
+      "refs": [
+        {
+          "title": "Presidio documentation. Home",
+          "url": "https://presidio.dataprivacystack.org/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "AWS documentation. Remove PII from conversations by using sensitive information filters (Amazon Bedrock Guardrails)",
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenTelemetry GenAI semantic conventions. Semantic conventions for generative client AI spans",
+          "url": "https://github.com/open-telemetry/semantic-conventions-genai/blob/main/docs/gen-ai/gen-ai-spans.md",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM02:2025 Sensitive Information Disclosure",
+          "url": "https://genai.owasp.org/llmrisk/llm022025-sensitive-information-disclosure/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.untrusted-output",
+      "module": "security",
+      "term": "Model output is untrusted input",
+      "termRu": "Вывод модели – недоверенный ввод",
+      "level": 2,
+      "what": "Anything the model produces is treated like input from an anonymous user: checked against a schema, encoded for where it goes, and never run as code, SQL or shell commands as it stands.",
+      "when": "Use it wherever output flows into another system: rendered HTML or markdown, generated SQL or code, file paths, emails, tool arguments.",
+      "cost": "Validation, encoding and sandboxes add code and latency, and strict schemas limit what the model can express. Skipping them turns a prompt injection into code execution.",
+      "scenario": "A reporting assistant turns questions into SQL and runs each query directly against the warehouse over an admin connection. What could go wrong, and how do you contain it?",
+      "example": "OWASP LLM05:2025 lists remote code execution, cross-site scripting, SQL injection and path traversal from unchecked output, and recommends parameterised queries and output encoding.",
+      "ru": "Всё, что сгенерировала модель, обрабатывается как ввод от незнакомца: проверить по схеме, экранировать под место назначения, не исполнять как есть. Сгенерированный SQL – через параметризованные запросы и учётку только на чтение, HTML и markdown – с экранированием и строгой политикой загрузки, код – в песочнице. Подвох в том, что выход модели кажется «своим»: его ведь написала наша система. Но вход ей мог продиктовать кто угодно, поэтому NIST советует считать саму модель недоверенным компонентом.",
+      "related": [
+        "agents.tool-argument-validation",
+        "agents.structured-output",
+        "security.exfiltration-channels",
+        "security.guardrails"
+      ],
+      "refs": [
+        {
+          "title": "OWASP Gen AI Security Project. LLM05:2025 Improper Output Handling",
+          "url": "https://genai.owasp.org/llmrisk/llm052025-improper-output-handling/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.corpus-poisoning",
+      "module": "security",
+      "term": "Corpus poisoning",
+      "termRu": "Отравление корпуса",
+      "level": 3,
+      "what": "An attacker plants documents in the knowledge base a RAG system searches, so that chosen questions retrieve the planted text and produce the attacker's answer or instructions.",
+      "when": "Consider it wherever outsiders can add content to the corpus: wikis, tickets, shared drives, uploaded CVs, web crawls, customer emails.",
+      "cost": "Checks at ingestion, trusted-source lists and reviews slow down indexing. Detection is hard: a few targeted texts are enough, and they can look like normal documents.",
+      "scenario": "Your assistant answers from a knowledge base that partners can add pages to. For a few questions about payment terms it suddenly gives the same wrong answer, and the top passages each time are new pages written to match exactly those questions. What is happening, and where do you defend?",
+      "example": "PoisonedRAG (Zou et al., USENIX Security 2025) reached about 90% attack success by adding five malicious texts per target question to a knowledge base of millions of texts.",
+      "ru": "Атакующий подкладывает документы в базу, по которой ищет RAG, и подбирает их так, чтобы на нужные вопросы находились именно они. Дальше – либо неверный ответ, либо инструкции для модели, то есть та же непрямая инъекция. Опасно там, где в корпус может писать кто угодно: вики, тикеты, загруженные резюме, обход сайтов. Защита – на входе: доверенные источники, извлечение текста, которое видит скрытое, проверка при загрузке и след происхождения каждого куска.",
+      "related": [
+        "security.indirect-prompt-injection",
+        "security.model-provenance",
+        "rag.document-parsing",
+        "rag.chunk-metadata"
+      ],
+      "refs": [
+        {
+          "title": "Zou et al. (2024). PoisonedRAG: Knowledge Corruption Attacks to Retrieval-Augmented Generation of Large Language Models",
+          "url": "https://arxiv.org/abs/2402.07867",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM08:2025 Vector and Embedding Weaknesses",
+          "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM04:2025 Data and Model Poisoning",
+          "url": "https://genai.owasp.org/llmrisk/llm042025-data-and-model-poisoning/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.unbounded-consumption",
+      "module": "security",
+      "term": "Unbounded consumption",
+      "termRu": "Неограниченное потребление",
+      "level": 2,
+      "what": "Users or attackers drive excessive inference – huge inputs, endless agent loops, floods of requests – causing outages, runaway bills or a copied model.",
+      "when": "Plan for it on every pay-per-token or self-hosted endpoint, and on any agent that can loop or call tools without a step limit.",
+      "cost": "Limits and quotas can block legitimate heavy users and need tuning per tenant. Without them, one script or one looping agent can spend a month's budget.",
+      "scenario": "Over a weekend, one free-tier account sent long documents in a tight loop and your model bill tripled. Nothing was technically hacked. Which controls were missing?",
+      "example": "As of the September 2026 ISM, ASD requires rate limiting of inference queries (ISM-2090) and enforced resource limits for AI models (ISM-2091).",
+      "ru": "Атака не на данные, а на ресурсы: огромные входы, бесконечные циклы агента, поток запросов. Итог – отказ в обслуживании, счёт за токены или копирование модели массовыми запросами; денежный вариант OWASP называет denial of wallet. Защита скучная и обязательная: лимит размера входа и вывода, квоты и лимит частоты на пользователя и клиента, лимит шагов агента, тайм-ауты, тревога по аномальному расходу. Подвох – лимиты настраивают так, чтобы не задушить честных тяжёлых пользователей.",
+      "related": [
+        "agents.step-and-cost-budgets",
+        "platform.quotas",
+        "serving.token-budgets",
+        "platform.cost-attribution"
+      ],
+      "refs": [
+        {
+          "title": "OWASP Gen AI Security Project. LLM10:2025 Unbounded Consumption",
+          "url": "https://genai.owasp.org/llmrisk/llm102025-unbounded-consumption/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.security-audit-log",
+      "module": "security",
+      "term": "Audit log",
+      "termRu": "Журнал аудита",
+      "level": 2,
+      "what": "A tamper-resistant record of who asked for what, which tools ran with which arguments under whose identity, who approved the action, and what came back.",
+      "when": "Keep one for every agent that acts in enterprise systems, and in regulated or classified settings where an incident must be reconstructed later.",
+      "cost": "The log itself holds sensitive data, so it needs its own access control, retention and redaction. Agents must not be able to change or delete their own records.",
+      "scenario": "After an incident, nobody can tell whether a record was deleted by a user, by the agent on a user's behalf, or by the agent after it read a planted email. What should have existed?",
+      "example": "As of the September 2026 ISM, all tool calls, external requests and outputs of agentic AI apps must be logged centrally in enough detail to investigate incidents (ISM-2159).",
+      "ru": "Журнал, по которому можно восстановить, кто что попросил, какой инструмент с какими аргументами и от чьего имени запустился, кто одобрил и что вернулось. Без него после инцидента не отличить действие пользователя от действия обманутого агента. Подвох: журнал сам содержит чувствительные данные, поэтому у него свои права, срок хранения и маскирование. И агент не должен уметь его менять: ASD советует держать агентов без права записи в журналы, а запросы на удаление записей – до одобрения человеком.",
+      "related": [
+        "agents.agent-audit-log",
+        "platform.tracing",
+        "security.pii-redaction",
+        "security.approval-binding"
+      ],
+      "refs": [
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "ASD's ACSC, CISA, NSA and partners (2026). Careful adoption of agentic AI services",
+          "url": "https://www.cyber.gov.au/publication/careful-adoption-of-agentic-ai-services",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Same guidance as a PDF from NCSC-NZ: https://www.ncsc.govt.nz/assets/guidance/Documents/Careful-adoption-of-agentic-AI-services_FINAL.pdf"
+        },
+        {
+          "title": "Model Context Protocol (2026-07-28). Security Best Practices",
+          "url": "https://modelcontextprotocol.io/docs/2026-07-28/tutorials/security/security_best_practices",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.red-teaming",
+      "module": "security",
+      "term": "Red-teaming",
+      "termRu": "Атакующая проверка (red team)",
+      "level": 2,
+      "what": "Testers act as real adversaries would – injections, jailbreaks, data extraction, tool misuse – and report what got through and why. Where possible, outside experts take part, because builders miss their own blind spots.",
+      "when": "Run it before launch, after major changes to tools, models or data access, and on a schedule. Every finding becomes a regression test.",
+      "cost": "Skilled testers are expensive, and the result is a snapshot: a clean report does not prove the system is safe. Without fixes and retests it is theatre.",
+      "scenario": "The team that built an agent tested it against its own list of attacks and found nothing. Before a Defence pilot, the sponsor asks how you know it resists people who think differently. What do you arrange?",
+      "example": "Ganguli et al. (2022) released 38,961 red team attacks on models of 2.7 to 52 billion parameters. Models trained with RLHF got harder to red team as they grew.",
+      "ru": "Команда играет роль противника и атакует систему: инъекции, джейлбрейки, вытаскивание данных, злоупотребление инструментами. По возможности привлекают внешних экспертов: OWASP советует дополнять свою проверку внешней, а ISM отмечает, что независимое тестирование снимает предвзятость авторов к собственному коду. Подвох – результат описывает систему в момент проверки. NIST предупреждает, что оценки могут занижать уязвимости, доступные упорному противнику, и советует проверять и после запуска. Поэтому находки превращают в регрессионные тесты, а проверку повторяют после каждой крупной перемены.",
+      "related": [
+        "security.injection-tests-in-ci",
+        "security.owasp-llm-top-10",
+        "evals.adversarial-set",
+        "evals.regression-set"
+      ],
+      "refs": [
+        {
+          "title": "Ganguli et al. (2022). Red Teaming Language Models to Reduce Harms: Methods, Scaling Behaviors, and Lessons Learned",
+          "url": "https://arxiv.org/abs/2209.07858",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project (2025). GenAI Red Teaming Guide",
+          "url": "https://genai.owasp.org/resource/genai-red-teaming-guide/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "ASD's ACSC, CISA, NSA and partners (2026). Careful adoption of agentic AI services",
+          "url": "https://www.cyber.gov.au/publication/careful-adoption-of-agentic-ai-services",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Same guidance as a PDF from NCSC-NZ: https://www.ncsc.govt.nz/assets/guidance/Documents/Careful-adoption-of-agentic-AI-services_FINAL.pdf"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.injection-tests-in-ci",
+      "module": "security",
+      "term": "Injection tests in CI",
+      "termRu": "Тесты на инъекции в CI",
+      "level": 3,
+      "what": "A versioned set of injection and exfiltration cases runs against the real agent, tools and prompts on every change. The build fails if attack success crosses a threshold or any forbidden action happens.",
+      "when": "Add it as soon as the agent has tools or private data. Prompt, model and tool changes can quietly reopen a hole that was closed last month.",
+      "cost": "Runs cost tokens and time, results vary between runs, and a fixed suite goes stale as attacks evolve. It measures known attacks, not unknown ones.",
+      "scenario": "Last quarter a red team found that a planted email made your agent forward files, and you fixed it. This month a system prompt change brought the bug back and nobody noticed. How do you stop that happening again?",
+      "example": "AgentDojo (Debenedetti et al., 2024) packages 97 agent tasks and 629 security test cases. NVIDIA's garak scanner runs injection and jailbreak probes against a model endpoint.",
+      "ru": "Набор атак на инъекцию и утечку – с версиями, как обычные тесты – прогоняется на каждое изменение промпта, модели или инструментов. Сборка падает, если доля успешных атак выше порога или агент хоть раз сделал запрещённое действие. Проверять надо действия, а не только текст ответа: вызвал ли инструмент, куда ушёл запрос. Подвох – тест меряет известные атаки, результаты шумят от прогона к прогону, а набор устаревает. Поэтому его пополняют находками red team.",
+      "related": [
+        "security.red-teaming",
+        "evals.ci-gate",
+        "evals.adversarial-set",
+        "evals.regression-set",
+        "evals.eval-variance",
+        "evals.trajectory-eval"
+      ],
+      "refs": [
+        {
+          "title": "Debenedetti et al. (2024). AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+          "url": "https://arxiv.org/abs/2406.13352",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "NVIDIA. garak, the LLM vulnerability scanner (GitHub repository)",
+          "url": "https://github.com/NVIDIA/garak",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Promptfoo documentation. CI/CD Integration for LLM Evaluation and Security",
+          "url": "https://www.promptfoo.dev/docs/integrations/ci-cd/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Vassilev et al. (2025). NIST AI 100-2 E2025. Adversarial Machine Learning: A Taxonomy and Terminology of Attacks and Mitigations",
+          "url": "https://csrc.nist.gov/pubs/ai/100/2/e2025/final",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.owasp-llm-top-10",
+      "module": "security",
+      "term": "OWASP Top 10 for LLM applications",
+      "termRu": "OWASP Top 10 для LLM-приложений",
+      "level": 1,
+      "what": "An OWASP list of the ten most critical security risks in applications built on LLMs, with examples and mitigations for each. As of November 2026 the current edition is the 2026 list, published in October 2026.",
+      "when": "Use it as shared vocabulary and a checklist for threat models, design reviews and security requirements. Security teams and auditors recognise it.",
+      "cost": "It is a list of risks, not a design: ticking all ten does not make a system safe. Numbers moved between editions, so name the risk and the year: Excessive Agency is LLM06:2025 but LLM03:2026.",
+      "scenario": "A bank's security team wants a one-page map of how your assistant handles the commonly cited LLM risks, with a standard identifier for each. What do you map your design against?",
+      "example": "The 2026 edition adds Hidden Context Exposure (LLM08:2026), covering system prompts and tool schemas, and no longer lists System Prompt Leakage. As of November 2026 the 2025 numbering is still widely cited, for example by the ISM.",
+      "ru": "Список OWASP из десяти главных рисков LLM-приложений с примерами и мерами защиты. На ноябрь 2026 года действует редакция 2026 года, вышедшая в конце октября, и номера в ней сдвинулись: Excessive Agency была LLM06:2025, а стала LLM03:2026; System Prompt Leakage из списка ушла, а системный промпт теперь входит в Hidden Context Exposure (LLM08:2026). При этом многие документы, включая ISM от сентября 2026, ссылаются на редакцию 2025 года. Поэтому риск называют по имени и с годом редакции. Подвох – это список рисков, а не архитектура: «закрыли все десять пунктов» ничего не доказывает. Для агентов у OWASP есть отдельный список 2026 года.",
+      "related": [
+        "security.direct-prompt-injection",
+        "security.untrusted-output",
+        "security.unbounded-consumption",
+        "security.model-provenance"
+      ],
+      "refs": [
+        {
+          "title": "OWASP Gen AI Security Project. 2026 Top 10 Critical Security Risks for LLM Applications",
+          "url": "https://genai.owasp.org/top-10-for-llm-applications-2026/",
+          "accessed": "2026-11-29",
+          "note": "Published 27 October 2026 and modified 3 November 2026, per the page's structured data."
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM08:2026 Hidden Context Exposure",
+          "url": "https://genai.owasp.org/llm2026/llm082026-hidden-context-exposure/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. OWASP Top 10 for LLM Applications 2025",
+          "url": "https://genai.owasp.org/llm-top-10/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "OWASP Gen AI Security Project. Top 10 for Agentic Applications 2026",
+          "url": "https://genai.owasp.org/top-10-for-agentic-applications-2026/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.model-provenance",
+      "module": "security",
+      "term": "Model provenance",
+      "termRu": "Происхождение модели",
+      "level": 3,
+      "what": "Knowing and verifying where a model came from: who trained and published it, which exact weights you hold, under what licence and from what data, and that nothing changed on the way.",
+      "when": "Check it before adopting any third-party or open-weight model, and treat it as a gate in government and Defence settings, where the supplier's origin is itself a risk.",
+      "cost": "Published models carry weak guarantees: a model card describes, it does not prove. Checking hashes, signatures, licences and supplier risk takes time and can rule out the best-scoring model.",
+      "scenario": "A team wants to fine-tune an open-weight model they found under a well-known company's name on a public hub. For a government system, what must you establish before anyone loads it?",
+      "example": "As of November 2026, the ISM requires checking where AI models and their weights come from and that they are intact (ISM-2086), and PSPF Direction 001-2025 bars DeepSeek products from Australian Government systems.",
+      "ru": "Нужно знать и проверить, откуда модель: кто обучил и выложил, какие именно веса у нас, под какой лицензией и на каких данных, и что по дороге ничего не поменялось. OWASP предупреждает: карточка модели описывает, но ничего не гарантирует, а на хабе встречаются двойники известных репозиториев. В госсекторе Австралии происхождение – отдельный риск: директивы PSPF требуют учитывать иностранное владение и влияние, а для отдельных продуктов вводят прямые запреты. Подпись по спецификации OpenSSF OMS доказывает целостность, но не надёжность автора.",
+      "related": [
+        "security.safe-weight-formats",
+        "security.sbom-and-signing",
+        "security.air-gapped-delivery",
+        "au-rules.ism-and-irap"
+      ],
+      "refs": [
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM03:2025 Supply Chain",
+          "url": "https://genai.owasp.org/llmrisk/llm032025-supply-chain/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Department of Home Affairs. Protective Security Directions under the PSPF",
+          "url": "https://www.protectivesecurity.gov.au/protective-security-directions-under-pspf",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. The list gives direction numbers only; details are on the per-direction pages of the same site."
+        },
+        {
+          "title": "Department of Home Affairs. PSPF Direction 001-2025 on DeepSeek Products, Applications and Web Services",
+          "url": "https://www.protectivesecurity.gov.au/publications-library/direction-001-2025-deepseek-products-applications-and-web-services",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out."
+        },
+        {
+          "title": "Department of Home Affairs. PSPF Direction 001-2024 Managing Foreign Ownership, Control or Influence Risks in Technology Assets",
+          "url": "https://www.protectivesecurity.gov.au/publications-library/direction-001-2024-managing-foreign-ownership-control-or-influence-risks-technology-assets",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out."
+        },
+        {
+          "title": "OpenSSF. Model Signing (OMS) specification",
+          "url": "https://github.com/ossf/model-signing-spec",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.safe-weight-formats",
+      "module": "security",
+      "term": "Safe weight formats",
+      "termRu": "Безопасные форматы весов",
+      "level": 3,
+      "what": "Store and load model weights in a data-only format such as safetensors, which holds tensors and metadata but cannot run code. Pickle-based checkpoints can execute arbitrary code when loaded.",
+      "when": "Use it for every model you import, and as a hard rule wherever loading a file is a privileged act, such as on a classified network or a shared GPU cluster.",
+      "cost": "Some older models ship only as pickle files and must first be converted in an isolated zone. A safe format stops code running at load time, not a backdoor trained into the weights.",
+      "scenario": "A data scientist downloads a fine-tuned checkpoint from a public hub as a .bin file and loads it on the shared training cluster. The security team calls it an incident even though the model behaves normally. Why?",
+      "example": "Python's documentation warns never to unpickle data from an untrusted source. As of November 2026, PyTorch's torch.load defaults to weights_only=True, which limits what a checkpoint can load.",
+      "ru": "Веса хранят и грузят в формате, где есть только тензоры и метаданные, например safetensors. Формат на pickle при загрузке может выполнить произвольный код: открыть файл модели – значит запустить чужую программу. ISM прямо требует хранить модели в неисполняемом формате, а сканер Hugging Face честно пишет, что его проверка не даёт полной гарантии. Подвох: безопасный формат защищает от кода при загрузке, но не от закладки, обученной в самих весах. Это решают уже проверка происхождения и тесты поведения.",
+      "related": [
+        "security.model-provenance",
+        "security.sbom-and-signing",
+        "security.air-gapped-delivery"
+      ],
+      "refs": [
+        {
+          "title": "Hugging Face documentation. Safetensors",
+          "url": "https://huggingface.co/docs/safetensors/index",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Python documentation. pickle – Python object serialization",
+          "url": "https://docs.python.org/3/library/pickle.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Hugging Face Hub documentation. Pickle Scanning",
+          "url": "https://huggingface.co/docs/hub/security-pickle",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "PyTorch documentation (2.15). torch.load",
+          "url": "https://docs.pytorch.org/docs/2.15/generated/torch.load.html",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.sbom-and-signing",
+      "module": "security",
+      "term": "SBOM and artefact signing",
+      "termRu": "SBOM и подпись артефактов",
+      "level": 3,
+      "what": "A software bill of materials lists every component in a build, including models and datasets. A signature ties each artefact to whoever built it, and build provenance records how it was built.",
+      "when": "Produce them for every image, package and model you ship or import, so consumers can look up known vulnerabilities and verify that what runs is what was built.",
+      "cost": "Generating, storing and checking SBOMs, signatures and provenance takes pipeline work and key management. An SBOM is only as useful as it is accurate and current.",
+      "scenario": "A vulnerability is announced in a widely used Python library. Within the hour your client asks which deployed images and models contain it, and whether those images are exactly the ones you built. How do you answer?",
+      "example": "CycloneDX ML-BOM and the AI and Dataset profiles of SPDX 3.0.1 describe models and datasets. In SLSA v1.2, Build Level 2 needs a hosted build platform that signs provenance. Sigstore ties short-lived certificates to an OIDC identity and logs each signing.",
+      "ru": "SBOM – перечень всех компонентов сборки, включая модели и наборы данных; по нему за минуты находят, где стоит уязвимая библиотека. Подпись связывает артефакт с тем, кто его собрал, а provenance по SLSA – запись о том, как он собран. ISM требует выпускать SBOM для своего софта и проверять подпись или хеш каждого артефакта до того, как он попадёт в доверенное хранилище кода. Подвох: устаревший или неполный SBOM даёт ложное спокойствие, а подписи бесполезны, если на входе их никто не проверяет.",
+      "related": [
+        "security.model-provenance",
+        "security.admission-control",
+        "security.air-gapped-delivery"
+      ],
+      "refs": [
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "CycloneDX. Machine Learning Bill of Materials (ML-BOM)",
+          "url": "https://cyclonedx.org/capabilities/mlbom/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "SPDX Specification 3.0.1 (AI and Dataset profiles)",
+          "url": "https://spdx.github.io/spdx-spec/v3.0.1/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "SLSA v1.2. Build Track: Basics",
+          "url": "https://slsa.dev/spec/v1.2/build-track-basics",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Sigstore documentation. Overview",
+          "url": "https://docs.sigstore.dev/about/overview/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenSSF. Model Signing (OMS) specification",
+          "url": "https://github.com/ossf/model-signing-spec",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.air-gapped-delivery",
+      "module": "security",
+      "term": "Air-gapped delivery",
+      "termRu": "Поставка в изолированную сеть",
+      "level": 3,
+      "what": "Models, packages, images and data are prepared and verified outside, carried in through a controlled transfer, checked again on import, and served from internal registries to builds that never touch the internet.",
+      "when": "Use it for classified or isolated networks, such as Defence systems, and anywhere the runtime must not reach the internet even for updates.",
+      "cost": "Every update is a slow, logged transfer with approvals, so patches lag behind. Teams must mirror and pin dependencies, and keep internal registries and trust roots current.",
+      "scenario": "A Defence team needs an LLM application on a classified network with no internet link. Developers are used to pulling models and packages on demand. How do new models and libraries get in, and why should anyone trust them?",
+      "example": "As of the September 2026 ISM, data imported by hand must be scanned for malicious and active content, failures quarantined, and every import and export recorded in transfer logs (ISM-0657, ISM-1778, ISM-1586).",
+      "ru": "Всё нужное – модели, пакеты, образы, данные – готовят и проверяют снаружи, переносят через контролируемую передачу, проверяют ещё раз при ввозе и раздают изнутри из своих реестров. Сборка внутри не ходит в интернет: зависимости закреплены по версиям и хешам, библиотеки переведены в офлайн-режим. По ISM ввозимое сканируется на вредоносное и активное содержимое, непрошедшее уходит в карантин, каждая передача пишется в журнал, а за передачу отвечает конкретный человек. Цена – обновления идут медленно, поэтому их планируют.",
+      "related": [
+        "security.sbom-and-signing",
+        "security.safe-weight-formats",
+        "security.admission-control",
+        "security.egress-control",
+        "au-rules.ism-and-irap",
+        "sysdesign.degraded-modes"
+      ],
+      "refs": [
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for data transfers",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-data-transfers",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for gateways",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-gateways",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "Australian Signals Directorate. Information security manual (September 2026). Guidelines for software development",
+          "url": "https://www.cyber.gov.au/ism/2026-09/guidelines-for-software-development",
+          "accessed": "2026-11-29",
+          "note": "Opens in a browser; automated fetchers time out. Official copy of the ISM text: github.com/AustralianCyberSecurityCentre/ism-oscal, release v2026.09.4."
+        },
+        {
+          "title": "Hugging Face Hub documentation. Environment variables",
+          "url": "https://huggingface.co/docs/huggingface_hub/package_reference/environment_variables",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "pip documentation. Secure installs",
+          "url": "https://pip.pypa.io/en/stable/topics/secure-installs/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "security.admission-control",
+      "module": "security",
+      "term": "Admission control for images",
+      "termRu": "Контроль допуска образов",
+      "level": 3,
+      "what": "A policy check in the cluster's API server rejects any workload whose image is not signed by a trusted identity or lacks the attestations that policy requires.",
+      "when": "Use it as the last gate before anything runs in production or on an isolated network, so an unsigned or tampered image cannot start even if someone deploys it by hand.",
+      "cost": "Policies need care: a strict rule can block an urgent fix, and trust roots and keys must be managed, offline too. It checks what starts, not what a running container fetches later.",
+      "scenario": "A developer with cluster access deploys a quick debug image straight from a laptop into the production namespace, bypassing the pipeline. How do you make that impossible rather than merely forbidden?",
+      "example": "As of November 2026, the Sigstore policy-controller, which its docs still call under active development, admits an image only if every matching ClusterImagePolicy has a passing authority. Its trust root can work air-gapped from a serialised TUF repository.",
+      "ru": "Проверка на входе в кластер: API-сервер отказывает в запуске, если образ не подписан доверенной личностью или не несёт нужных аттестаций. Контроллер сверяет подпись именно того образа, который будет запущен, а не метки, которую можно переставить. Это последний рубеж: даже руками, в обход конвейера, неподписанное не запустится. Подвох – строгая политика может заблокировать срочное исправление, поэтому нужен оформленный аварийный порядок. И допуск проверяет запуск, а не то, что контейнер скачает потом: это работа контроля исходящего трафика.",
+      "related": [
+        "security.sbom-and-signing",
+        "security.air-gapped-delivery",
+        "security.egress-control"
+      ],
+      "refs": [
+        {
+          "title": "Kubernetes documentation. Admission Control in Kubernetes",
+          "url": "https://kubernetes.io/docs/reference/access-authn-authz/admission-controllers/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Sigstore documentation. Policy Controller overview",
+          "url": "https://docs.sigstore.dev/policy-controller/overview/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    }
+  ]
+}

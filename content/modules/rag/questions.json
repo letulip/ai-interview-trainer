@@ -1,0 +1,1323 @@
+{
+  "module": "rag",
+  "questions": [
+    {
+      "id": "au55.q09",
+      "module": "rag",
+      "source": {
+        "id": "au55",
+        "ref": "Q09"
+      },
+      "evidence": "vendor",
+      "kind": "concept",
+      "minutes": 5,
+      "question": "Where can a RAG pipeline go wrong in ways that lead to hallucinated answers, and how would you reduce the risk at each point?",
+      "questionRu": "В каких местах RAG-конвейера возникают ошибки, которые приводят к выдуманным ответам, и как снизить риск в каждом?",
+      "employerType": "enterprise",
+      "employer": "Macquarie",
+      "role": "AI Engineer",
+      "year": 2026,
+      "hub": "sydney",
+      "clarify": [
+        "What do the documents look like: clean text, or PDFs with tables and scans?",
+        "What does a wrong answer cost here, and is declining to answer acceptable?",
+        "Do we have labelled questions, so that each stage can be measured on its own?"
+      ],
+      "outline": [
+        {
+          "beat": "Frame",
+          "say": "In RAG a hallucination is usually a pipeline failure before it is a model failure. I walk the stages in order and name what breaks at each one."
+        },
+        {
+          "beat": "Missing content",
+          "say": "First, the answer may not be in the corpus at all. The fix is abstention: the system says it does not know instead of improvising."
+        },
+        {
+          "beat": "Parsing and chunking",
+          "say": "Tables get flattened, headings are lost, a rule is cut in half. I use layout-aware parsing and chunks that follow the document structure and carry their heading path."
+        },
+        {
+          "beat": "Retrieval and ranking",
+          "say": "The right passage is not retrieved, or it is ranked too low to reach the prompt. Hybrid search and a reranker address that, and I measure recall at k on labelled questions."
+        },
+        {
+          "beat": "Context assembly",
+          "say": "Too many passages, stale versions or conflicting ones. I pass fewer and better passages, filter by document version and date, and remove duplicates."
+        },
+        {
+          "beat": "Generation",
+          "say": "The passage is in the context and the model still answers from memory or blends sources. I instruct it to answer only from the context with a citation per claim, and I take exact figures from data or tools, not from the model."
+        },
+        {
+          "beat": "Verification",
+          "say": "Before an answer goes out I check that each claim is supported by its cited passage: with code where possible, with a judge model where not."
+        },
+        {
+          "beat": "Regulated setting",
+          "say": "For a bank I version the index, the prompts and the model, and keep a trace so that any answer can be reconstructed later."
+        },
+        {
+          "beat": "Close",
+          "say": "Each stage gets its own metric, so we know where a failure sits instead of blaming the model."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Walks the pipeline stage by stage instead of listing general tips"
+        },
+        {
+          "id": "b",
+          "text": "Separates 'not retrieved' from 'retrieved but not used correctly'"
+        },
+        {
+          "id": "c",
+          "text": "Names parsing and chunking as a source of errors"
+        },
+        {
+          "id": "d",
+          "text": "Abstention when the corpus or the context does not contain the answer"
+        },
+        {
+          "id": "e",
+          "text": "Citations, and a check that each claim is supported"
+        },
+        {
+          "id": "f",
+          "text": "Exact figures taken from data or tools, not generated"
+        },
+        {
+          "id": "g",
+          "text": "A separate metric for each stage"
+        },
+        {
+          "id": "h",
+          "text": "Versioning and an audit trail for a regulated setting"
+        }
+      ],
+      "commonMisses": [
+        "Blaming the model and proposing only a better prompt or a bigger model.",
+        "Treating retrieval and generation as one black box with a single accuracy number."
+      ],
+      "followUps": [
+        "The right passage is in the context and the answer is still wrong. What do you check?",
+        "How do you decide which stage to fix first?",
+        "An auditor asks why the assistant gave a particular answer last month. What can you show?"
+      ],
+      "ru": "Проверяют, видишь ли ты RAG как конвейер, где у каждой ступени свой способ сломаться, или как «модель плюс база». Сильный ответ идёт по этапам и разделяет два разных случая: нужного отрывка нет в выдаче и отрывок есть, но модель его не использовала. Сыплются обычно на том, что всё лечат промптом и не называют, чем измерить каждый этап. Вопрос приписан банку, поэтому в конце ждут версии и след для аудита.",
+      "concepts": [
+        "rag.abstention",
+        "rag.hybrid-search",
+        "rag.reranker",
+        "evals.recall-at-k",
+        "evals.faithfulness",
+        "rag.failure-points",
+        "rag.document-parsing",
+        "rag.chunking-structure-aware",
+        "rag.chunk-metadata",
+        "rag.context-budget",
+        "rag.grounded-prompt",
+        "rag.citations",
+        "rag.values-from-tools",
+        "rag.claim-verification",
+        "rag.index-versioning"
+      ],
+      "refs": [
+        {
+          "title": "Barnett et al. (2024). Seven Failure Points When Engineering a Retrieval Augmented Generation System",
+          "url": "https://arxiv.org/abs/2401.05856",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Reduce hallucinations",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Es et al. (2023). RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+          "url": "https://arxiv.org/abs/2309.15217",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "au55.q16",
+      "module": "rag",
+      "source": {
+        "id": "au55",
+        "ref": "Q16"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 35,
+      "question": "Design retrieval and question answering that clinicians can rely on, from document ingestion through to safe deployment.",
+      "questionRu": "Спроектируй поиск и ответы на вопросы, на которые могут полагаться врачи, – от загрузки документов до безопасного запуска.",
+      "employerType": "startup",
+      "employer": "Heidi Health",
+      "role": "Staff AI Engineer (Orchestration)",
+      "year": 2026,
+      "hub": "melbourne",
+      "clarify": [
+        "Who asks, and about what: clinicians checking guidelines, medicines or local protocols during a consultation, or questions about a specific patient's notes?",
+        "Which sources are approved, who owns each one, and how often are they updated or withdrawn?",
+        "Does one deployment serve several health services or states with different local protocols?",
+        "Is declining to answer acceptable, and what response time fits a consultation?",
+        "Has anyone assessed whether the intended use could make this a regulated medical device, and what patient data may appear in questions?"
+      ],
+      "outline": [
+        {
+          "beat": "Requirements and risk",
+          "say": "I treat this as clinical decision support, not a chatbot. A confident wrong answer can harm a patient, so the system should rather decline than guess, and clinicians agree the targets with us before we build."
+        },
+        {
+          "beat": "Targets",
+          "say": "Per stage: recall at k on clinician-labelled questions, the share of claims supported by their cited passage, correct refusals on questions the sources cannot answer, and no generated doses at all. Plus a p95 latency that fits a consultation."
+        },
+        {
+          "beat": "Sources and ingestion",
+          "say": "Only approved, versioned sources go in, and layout-aware parsing keeps dosing tables intact. Chunks follow sections and carry their heading path, source, version, effective date and jurisdiction. Superseded and withdrawn versions leave the index through the same pipeline, against a freshness target."
+        },
+        {
+          "beat": "Retrieval",
+          "say": "Hybrid search, because drug names, strengths and codes need exact matches as well as meaning. Filters for jurisdiction, current version and audience run inside the query, in a mode that cannot silently drop matches. A cross-encoder then reranks the candidates."
+        },
+        {
+          "beat": "Generation",
+          "say": "The model answers only from the passages, cites every claim, and says it cannot answer when the sources are silent, out of date or in conflict. Doses and thresholds are quoted from a structured source through a tool, never generated."
+        },
+        {
+          "beat": "Verification before display",
+          "say": "Each claim is checked against its cited passage. An unsupported claim is removed, or the whole answer is held back. Numbers are compared with the source by code, not by a model."
+        },
+        {
+          "beat": "Evaluation with clinicians",
+          "say": "Clinicians write and label the golden set, sliced by specialty and question type, including unanswerable and adversarial questions. The judge model is calibrated against their labels, and the suite gates every release."
+        },
+        {
+          "beat": "Safe deployment",
+          "say": "Shadow mode first, then a pilot with named clinicians, a one-click way to flag a bad answer, and a kill switch. Every answer is traced to its passages, source versions, prompt and model version."
+        },
+        {
+          "beat": "Privacy and regulation",
+          "say": "Questions may contain patient details, so traces keep only what the privacy assessment allows, for a limited time. Whether the product counts as a medical device decides the evidence and change control we need, so I raise it with the regulatory lead early. I'm an engineer, not a lawyer."
+        },
+        {
+          "beat": "Trade-offs",
+          "say": "I accept more refusals and some extra latency for safety. Agentic loops stay out until measurement shows that the simple pipeline misses multi-step questions."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Asks which sources are approved and how new versions and withdrawals are handled"
+        },
+        {
+          "id": "b",
+          "text": "Sets targets per stage before designing, including correct refusals"
+        },
+        {
+          "id": "c",
+          "text": "Chunks carry source, version, effective date and jurisdiction, used as filters inside the search"
+        },
+        {
+          "id": "d",
+          "text": "Hybrid retrieval so drug names and doses match exactly, followed by reranking"
+        },
+        {
+          "id": "e",
+          "text": "Doses and other exact values come from a structured source, not from the model"
+        },
+        {
+          "id": "f",
+          "text": "Citations plus a claim check before the answer is shown"
+        },
+        {
+          "id": "g",
+          "text": "Declines when sources are silent, out of date or in conflict"
+        },
+        {
+          "id": "h",
+          "text": "Golden set written and labelled with clinicians, judge calibrated against their labels"
+        },
+        {
+          "id": "i",
+          "text": "Staged rollout: shadow mode, small pilot, feedback, kill switch and a full trace"
+        },
+        {
+          "id": "j",
+          "text": "Raises the medical-device and privacy questions early without claiming legal certainty"
+        }
+      ],
+      "commonMisses": [
+        "Treating it as a generic chatbot and fixing quality with a bigger model.",
+        "Letting the model generate doses or thresholds instead of quoting them from a source.",
+        "Evaluating with engineers' questions instead of questions written and labelled by clinicians.",
+        "Ignoring superseded guideline versions and local variations between health services."
+      ],
+      "followUps": [
+        "Two approved guidelines disagree on a dose. What does the system show?",
+        "A guideline is withdrawn today. How fast does it stop appearing in answers, and how do you prove it?",
+        "How do you stop clinicians from trusting the tool more than they should?",
+        "What do you log for an incident review, and what do you refuse to log?",
+        "How would the design change if patients, not clinicians, could ask questions?"
+      ],
+      "ru": "Проверяют, понимаешь ли ты, что в медицине цена ошибки другая, и превращаешь ли это в конкретные решения, а не в общие слова о безопасности. Сильный ответ: только одобренные источники с версиями и датами; гибридный поиск, потому что названия препаратов и дозировки должны совпадать точно; фильтры внутри поиска в режиме, который не теряет совпадений; дозы и пороги – из структурированного источника, а не из модели; ссылка у каждого утверждения и проверка до показа; отказ как нормальное поведение; эталонный набор от врачей; запуск ступенями с аварийным выключателем. Сыплются на том, что позволяют модели генерировать числа и проверяют систему вопросами инженеров. Про регулирование (медицинское изделие, приватность) говорят честно: назвать вопрос и того, кто его решает, без юридических утверждений – подробности в модуле au-rules. Вопрос выведен автором гайда из вакансии медицинского ИИ-стартапа.",
+      "concepts": [
+        "rag.document-parsing",
+        "rag.chunking-structure-aware",
+        "rag.chunk-metadata",
+        "rag.stale-index",
+        "rag.hybrid-search",
+        "rag.metadata-filtering",
+        "rag.reranker",
+        "rag.grounded-prompt",
+        "rag.citations",
+        "rag.values-from-tools",
+        "rag.claim-verification",
+        "rag.abstention",
+        "evals.golden-set",
+        "evals.slices",
+        "evals.refusal-correctness",
+        "evals.judge-calibration",
+        "evals.automation-bias",
+        "agents.shadow-mode",
+        "agents.kill-switch",
+        "au-rules.tga-software-as-medical-device",
+        "au-rules.privacy-act-and-apps"
+      ],
+      "refs": [
+        {
+          "title": "Xiong et al. (2024). Benchmarking Retrieval-Augmented Generation for Medicine",
+          "url": "https://arxiv.org/abs/2402.13178",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Vector query filters in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-filters",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Citations",
+          "url": "https://platform.claude.com/docs/en/build-with-claude/citations",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Reduce hallucinations",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Es et al. (2023). RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+          "url": "https://arxiv.org/html/2309.15217",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Gao et al. (2022). PAL: Program-aided Language Models",
+          "url": "https://arxiv.org/abs/2211.10435",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "au55.q20",
+      "module": "rag",
+      "source": {
+        "id": "au55",
+        "ref": "Q20"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 35,
+      "question": "Design a secure document question-answering service on a state government AI platform built on Azure OpenAI, Azure AI Search and Document Intelligence.",
+      "questionRu": "Спроектируй защищённый сервис ответов по документам на ИИ-платформе правительства штата: Azure OpenAI, Azure AI Search и Document Intelligence.",
+      "employerType": "government",
+      "employer": "Queensland Government AI Unit",
+      "role": "AI engineering roles",
+      "year": 2026,
+      "hub": "brisbane",
+      "clarify": [
+        "How many agencies and users, what kinds of documents, and what is the highest security classification of the content?",
+        "Do staff sign in through one Entra ID tenant, and must agencies be isolated from each other?",
+        "Must all processing, including model calls, stay in Australia, and which state policies and assessments must be passed before launch?",
+        "Is it for staff or for the public, and what does a wrong answer cost?",
+        "Who owns quality for each agency's content, and who pays for the usage?"
+      ],
+      "outline": [
+        {
+          "beat": "Requirements and targets",
+          "say": "A shared platform used by several agencies, for staff first. Targets per agency: answer quality and correct refusals on a golden set, p95 latency, cost per answer, and zero answers drawn from another agency's documents."
+        },
+        {
+          "beat": "Ingestion",
+          "say": "The Document Intelligence layout model turns PDFs and scans into Markdown that keeps headings and tables. Chunks follow sections and keep source, version, agency and access metadata. As of November 2026, Microsoft Learn calls the services Azure Document Intelligence in Foundry Tools and Foundry IQ (Azure AI Search)."
+        },
+        {
+          "beat": "Isolation",
+          "say": "Each agency gets its own index, or each security boundary does, so isolation never rests on a single filter clause. Index-level role assignments control which apps and people can query which index."
+        },
+        {
+          "beat": "Access inside the search",
+          "say": "Staff sign in with Entra ID. For indexed ACLs, SharePoint permissions and Purview labels (in preview), the app passes the user's token and the search returns only what that person may read; for other sources, the app itself adds a security filter with the user's groups to every query. Permission changes reach the index on a schedule, not instantly, so I set and test a revocation target."
+        },
+        {
+          "beat": "Network and identity",
+          "say": "Private endpoints for search, models and storage, with public access off. Shared private links for indexers, managed identities instead of stored keys, and role-based access with API keys disabled. Outbound connections are secured separately from inbound ones."
+        },
+        {
+          "beat": "Models and residency",
+          "say": "Global deployment types may process prompts in any region, so I pick deployment types that keep processing in the Australian geography, and Azure Policy blocks the others. Data at rest stays in the chosen geography."
+        },
+        {
+          "beat": "Answers",
+          "say": "Grounded answers with citations, and an explicit 'not found in the documents' when the sources are silent. Guardrails, formerly called content filters, stay on, and a claim check runs on high-impact answers."
+        },
+        {
+          "beat": "Evaluation and operations",
+          "say": "Each agency owns its golden set and signs off its releases; a shared suite gates every change. Diagnostic logs and a trace per request, usage charged back to each agency, and a kill switch per agency and for the whole platform."
+        },
+        {
+          "beat": "Governance",
+          "say": "As of November 2026, Queensland's AI governance policy requires agencies to prepare a foundational AI risk assessment, called FAIRA, or an agreed equivalent when they evaluate AI. It does not replace the privacy impact or security risk assessments, so I plan their evidence as artefacts: data flows, test results and logs."
+        },
+        {
+          "beat": "Trade-offs",
+          "say": "Separate indexes duplicate shared content and cost more. As of November 2026, customer-managed keys can slow queries by 30 to 60 per cent, and confidential computing disables or restricts the semantic ranker and agentic retrieval. I turn them on only where the classification requires it."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Asks about classification, agencies, identity and data residency before designing"
+        },
+        {
+          "id": "b",
+          "text": "Layout-aware parsing and structure-aware chunks with agency and access metadata"
+        },
+        {
+          "id": "c",
+          "text": "Isolates agencies with separate indexes or boundaries, not one shared filter"
+        },
+        {
+          "id": "d",
+          "text": "Enforces document-level access inside the search with the user's Entra identity"
+        },
+        {
+          "id": "e",
+          "text": "Private endpoints, managed identities and role-based access instead of keys, for inbound and outbound connections"
+        },
+        {
+          "id": "f",
+          "text": "Chooses deployment types that keep processing in Australia and enforces them with policy"
+        },
+        {
+          "id": "g",
+          "text": "Grounded answers with citations and an explicit not-found response"
+        },
+        {
+          "id": "h",
+          "text": "Evaluation owned by each agency, with a release gate"
+        },
+        {
+          "id": "i",
+          "text": "Logging, charge-back per agency and a kill switch"
+        },
+        {
+          "id": "j",
+          "text": "Names the state AI risk assessment and the other assessments as launch artefacts"
+        }
+      ],
+      "commonMisses": [
+        "Securing the inbound endpoint and forgetting outbound connections from indexers, skills and vectorisers.",
+        "Putting all agencies in one index and relying on a filter for isolation.",
+        "Assuming that resources in an Australian region mean every model call is processed in Australia.",
+        "Treating revoked access as instant, with no target and no test for the lag."
+      ],
+      "followUps": [
+        "A staff member moves to another agency. How fast does their access change in answers, and how do you test it?",
+        "An agency wants a newer model that is only offered as a global deployment. What do you tell them?",
+        "How do you show an auditor that no answer used another agency's documents?",
+        "A shared document turns out to contain a prompt injection. What do you switch off first?"
+      ],
+      "ru": "Проверяют две вещи: знаешь ли ты стек Azure не по названиям, а по слоям защиты, и думаешь ли как владелец платформы для многих ведомств. Сильный ответ: разбор с сохранением вёрстки; отдельный индекс на ведомство; права проверяются внутри поиска по учётной записи Entra ID пользователя; частные конечные точки и управляемые удостоверения вместо ключей – причём и для входящих, и для исходящих соединений; тип развёртывания модели, который держит обработку в Австралии, и политика, которая не даёт выбрать другой; оценка и одобрение релизов у каждого ведомства, учёт затрат по ведомствам, аварийный выключатель. Сыплются на «ресурсы в австралийском регионе – значит, всё в Австралии»: при глобальном типе развёртывания запросы могут обрабатываться в любом регионе. Названия продуктов Microsoft меняет часто, поэтому говори с датой. Оценка рисков по политике штата (FAIRA) – это артефакт к запуску, а не юридическая консультация.",
+      "concepts": [
+        "rag.document-parsing",
+        "rag.chunking-structure-aware",
+        "rag.chunk-metadata",
+        "rag.permission-aware-retrieval",
+        "rag.stale-index",
+        "rag.hybrid-search",
+        "rag.grounded-prompt",
+        "rag.citations",
+        "rag.abstention",
+        "rag.claim-verification",
+        "cloud.azure-ai-search",
+        "cloud.azure-document-intelligence",
+        "cloud.azure-openai",
+        "cloud.azure-deployment-types",
+        "cloud.entra-id-and-managed-identity",
+        "cloud.azure-private-networking",
+        "security.tenant-isolation",
+        "platform.chargeback",
+        "platform.incident-response",
+        "evals.golden-set",
+        "evals.ci-gate",
+        "au-rules.security-classifications",
+        "au-rules.privacy-impact-assessment"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Best practices for security in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/search-security-best-practices",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Data, privacy and built-in protections in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/search-security-built-in",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Document-level access control in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/search-document-level-access-overview",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Document Layout skill in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/cognitive-search-skill-document-intelligence-layout",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Understanding deployment types in Microsoft Foundry Models",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/foundry-models/concepts/deployment-types",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Data, privacy, and security for Foundry Models sold by Azure in Microsoft Foundry",
+          "url": "https://learn.microsoft.com/en-us/azure/foundry/responsible-ai/openai/data-privacy",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Queensland Government. Artificial intelligence governance policy (QGEA)",
+          "url": "https://www.forgov.qld.gov.au/information-technology/queensland-government-enterprise-architecture-qgea/qgea-directions-and-guidance/qgea-policies-standards-and-guidelines/artificial-intelligence-governance-policy",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Security filter pattern in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/search-security-trimming-for-azure-search",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "au55.q43",
+      "module": "rag",
+      "source": {
+        "id": "au55",
+        "ref": "Q43"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 35,
+      "question": "Design search and question answering over the national register of patents and trade marks, built on Databricks.",
+      "questionRu": "Спроектируй поиск и ответы на вопросы по национальному реестру патентов и товарных знаков на Databricks.",
+      "employerType": "government",
+      "employer": "IP Australia",
+      "role": "Senior Machine Learning Engineer, AI Factory",
+      "year": 2026,
+      "hub": "canberra",
+      "clarify": [
+        "Who are the users – examiners, attorneys or the public – and what do they ask: prior art, similar marks, or the status of a case?",
+        "Which records are in scope: published patents and trade marks only, or also unpublished applications and examiner notes?",
+        "Is the goal to surface candidates for a person to judge, or to give answers? What does a missed record cost?",
+        "Do we need similar-mark search for logos and sound-alike names, not just for words?",
+        "Must model processing stay in Australia, and what latency do interactive users expect?"
+      ],
+      "outline": [
+        {
+          "beat": "Requirements",
+          "say": "Examiners and the public search the register; the system finds and explains, and a person decides. The costly failure is a missed relevant record, so recall comes first, and the tool never states a legal conclusion."
+        },
+        {
+          "beat": "Targets",
+          "say": "Recall at 100 and nDCG on examiner-labelled queries, citation accuracy in answers, correct refusals for legal-advice questions, and latency that suits interactive search. I agree the targets with examiners up front."
+        },
+        {
+          "beat": "Ingestion",
+          "say": "Register data and documents land in Delta tables governed by Unity Catalog. PDFs are parsed with ai_parse_document. Patents are split by structure – abstract, claims, description – so each claim stays whole, and every chunk keeps its classification codes, status, dates and jurisdiction."
+        },
+        {
+          "beat": "Indexing",
+          "say": "As of November 2026, a Delta Sync index in Databricks AI Search, formerly Vector Search, follows the tables. Standard endpoints need change data feed on the source table. Triggered sync is cheaper; continuous sync updates within seconds at a higher cost."
+        },
+        {
+          "beat": "Retrieval",
+          "say": "Hybrid search, because application numbers, names and technical terms need exact matches as well as meaning, with filters on classification, status and dates. A reranker reorders the candidates, and citation links between patents can become a ranking signal later."
+        },
+        {
+          "beat": "Trade marks",
+          "say": "Similar-mark search is a separate problem: marks can look or sound alike without sharing a meaning, and logos need image similarity. It gets its own index, features and evaluation, filtered by goods and services class."
+        },
+        {
+          "beat": "Answers",
+          "say": "Answers list the records found, with links and quoted passages. Status, dates and owners come from the register tables through a tool, not from the model. The system declines questions about registrability or infringement and says why."
+        },
+        {
+          "beat": "Confidentiality",
+          "say": "A standard patent application becomes open to public inspection about 18 months after its priority date, so unpublished material sits in a separate, restricted index. As of November 2026, AI Search indexes have no row-level permissions, so access is enforced by separate indexes and by filters in the service layer."
+        },
+        {
+          "beat": "Evaluation and operations",
+          "say": "Examiners label a golden set. MLflow traces every request and runs judges such as RetrievalGroundedness, and Unity Gateway logs requests and responses to inference tables. Releases pass a gate, and index versions are kept for rollback and for showing what the tool returned on a given date."
+        },
+        {
+          "beat": "Trade-offs",
+          "say": "As of November 2026, storage-optimised endpoints hold about a billion 768-dimension vectors but add about 250 milliseconds per query, support only triggered sync, and over-fetch before filtering, so filtered queries can miss matches. I start on a standard endpoint unless the corpus size forces the change."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Clarifies the users, the record types and what must stay confidential"
+        },
+        {
+          "id": "b",
+          "text": "Puts recall first because a missed record is the costly failure"
+        },
+        {
+          "id": "c",
+          "text": "Chunks patents by structure so each claim stays whole, with classification metadata"
+        },
+        {
+          "id": "d",
+          "text": "Hybrid retrieval with filters on classification, status and dates, then reranking"
+        },
+        {
+          "id": "e",
+          "text": "Takes status, dates and owners from the register tables through tools"
+        },
+        {
+          "id": "f",
+          "text": "Treats similar-mark search, including images, as a separate problem"
+        },
+        {
+          "id": "g",
+          "text": "Returns evidence for a person to judge and declines to give legal conclusions"
+        },
+        {
+          "id": "h",
+          "text": "Uses the Databricks parts correctly: Unity Catalog, a Delta Sync index, sync modes, tracing and judges"
+        },
+        {
+          "id": "i",
+          "text": "Protects unpublished material outside the vector index's own permissions"
+        },
+        {
+          "id": "j",
+          "text": "Examiner-labelled evaluation, a release gate and index versions for rollback"
+        }
+      ],
+      "commonMisses": [
+        "Relying on vector search alone and missing exact application numbers and class codes.",
+        "Letting the model state legal status, registrability or infringement.",
+        "Assuming Unity Catalog permissions filter rows inside a vector index.",
+        "Optimising precision in the top five when examiners need nothing to be missed."
+      ],
+      "followUps": [
+        "How would you use citations between patents to improve ranking?",
+        "A trade mark is a logo with no words. How do you find similar marks?",
+        "Examiners say older documents with different terminology are being missed. What do you try?",
+        "How do you show what the register said, and what the tool showed, on a given date?"
+      ],
+      "ru": "Проверяют, видишь ли ты особенности предметной области, а не только знаешь Databricks. Реестр – это точные данные (номера, статусы, даты, классы) плюс длинные технические тексты, а главная ошибка – пропустить нужный документ, поэтому главная метрика – полнота, а не красота ответа. Сильный ответ режет патенты по структуре и не рвёт формулу изобретения, ищет гибридно с фильтрами по классам, берёт статусы из таблиц реестра, а не из модели, и не делает юридических выводов. Поиск похожих товарных знаков – отдельная задача: знаки похожи по звучанию и виду, а не по смыслу, а логотипам нужен поиск по изображениям. Отдельный подвох Databricks: у индексов AI Search нет построчных прав, поэтому неопубликованные заявки держат в отдельном индексе. Названия продуктов Databricks меняются (Vector Search теперь AI Search, шлюз моделей – Unity Gateway), поэтому говори с датой.",
+      "concepts": [
+        "rag.document-parsing",
+        "rag.chunking-structure-aware",
+        "rag.chunk-metadata",
+        "rag.hybrid-search",
+        "rag.metadata-filtering",
+        "rag.reranker",
+        "rag.values-from-tools",
+        "rag.citations",
+        "rag.abstention",
+        "rag.permission-aware-retrieval",
+        "rag.index-versioning",
+        "platform.unity-catalog",
+        "platform.databricks-vector-search",
+        "platform.databricks-model-serving",
+        "platform.inference-tables",
+        "platform.tracing",
+        "evals.golden-set",
+        "evals.recall-at-k",
+        "evals.ndcg",
+        "evals.ci-gate"
+      ],
+      "refs": [
+        {
+          "title": "Databricks documentation. Databricks AI Search (formerly Databricks Vector Search)",
+          "url": "https://docs.databricks.com/aws/en/ai-search/ai-search",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Databricks documentation. Query an AI Search index",
+          "url": "https://docs.databricks.com/aws/en/ai-search/query-ai-search",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Databricks documentation. Create AI Search endpoints and indexes",
+          "url": "https://docs.databricks.com/aws/en/ai-search/create-ai-search",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Databricks documentation. ai_parse_document function",
+          "url": "https://docs.databricks.com/aws/en/sql/language-manual/functions/ai_parse_document",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Databricks documentation. Evaluate and improve (MLflow GenAI)",
+          "url": "https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Databricks documentation. Scorers and LLM judges",
+          "url": "https://docs.databricks.com/aws/en/mlflow3/genai/eval-monitor/concepts/scorers",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Databricks documentation. AI governance with Unity Gateway",
+          "url": "https://docs.databricks.com/aws/en/ai-gateway/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "IP Australia. Patent Manual of Practice and Procedure: 5.6.1.2 Effect of Publication and OPI",
+          "url": "https://manuals.ipaustralia.gov.au/patent/5.6.1.2-effect-of-publication-and-opi",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "WIPO. International Patent Classification (IPC)",
+          "url": "https://www.wipo.int/en/web/classification-ipc",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "WIPO. Nice Classification",
+          "url": "https://www.wipo.int/en/web/classification-nice",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Databricks documentation. Log requests and responses to inference tables",
+          "url": "https://docs.databricks.com/aws/en/ai-gateway/inference-tables",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "au55.q46",
+      "module": "rag",
+      "source": {
+        "id": "au55",
+        "ref": "Q46"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 35,
+      "question": "Design a production RAG system from end to end – ingestion, chunking, retrieval, reranking, generation and evaluation – and say what you measure at each stage.",
+      "questionRu": "Спроектируй промышленную RAG-систему целиком – загрузка, разбиение, поиск, переранжирование, генерация и оценка – и скажи, что ты измеряешь на каждом этапе.",
+      "employerType": "any",
+      "employer": "Core question (every hub)",
+      "hub": "core",
+      "clarify": [
+        "Who are the users and what do they ask: lookups, how-to questions, comparisons?",
+        "How big is the corpus, in what formats, and how often does it change?",
+        "Do different users have different access rights to the documents?",
+        "What does a wrong answer cost, and what latency and cost per answer can we afford?"
+      ],
+      "outline": [
+        {
+          "beat": "Requirements and targets",
+          "say": "I start from the users, the corpus and the cost of a wrong answer, then fix targets before any design: answer quality, recall at k, refusal correctness, p95 latency and cost per answer."
+        },
+        {
+          "beat": "Ingestion",
+          "say": "Layout-aware parsing, then chunks that follow the document structure and carry their heading path. Every chunk keeps metadata: source, version, date and access rights. Updates and deletions flow through the same pipeline, and I check parsing on a sample of documents."
+        },
+        {
+          "beat": "Indexing",
+          "say": "I pick the embedding model by measuring it on our own questions, and I keep a keyword index next to the vector index."
+        },
+        {
+          "beat": "Retrieval",
+          "say": "Hybrid search with rank fusion, with the access filter applied inside the query. I take 50 to 100 candidates. The metric here is recall at k on labelled questions."
+        },
+        {
+          "beat": "Reranking",
+          "say": "A cross-encoder reorders the candidates and I pass the best 5 to 10 to the model. I keep this step only if the gain in ranking quality on the labelled set justifies the added latency."
+        },
+        {
+          "beat": "Generation",
+          "say": "The prompt allows answers only from the supplied context, with a citation for each claim, and tells the model to say it does not know when the context is silent. Exact figures come from data or tools."
+        },
+        {
+          "beat": "Evaluation",
+          "say": "A golden set built from real questions and split into slices. Retrieval and generation are scored separately, the judge model is checked against human labels, and the suite runs in CI as a release gate."
+        },
+        {
+          "beat": "Operations",
+          "say": "Every stage is traced, so an answer can be followed back to its passages, model version and cost. I sample production traffic for quality, version the index so it can be rolled back, and feed failures back into the golden set."
+        },
+        {
+          "beat": "Trade-offs",
+          "say": "I leave out query rewriting, agentic loops and graph retrieval until measurements show that the simple pipeline cannot meet the targets."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Asks about the corpus, the users, access rights and the cost of a wrong answer before designing"
+        },
+        {
+          "id": "b",
+          "text": "States measurable targets up front: quality, latency and cost"
+        },
+        {
+          "id": "c",
+          "text": "Structure-aware chunking with metadata, including updates and deletions"
+        },
+        {
+          "id": "d",
+          "text": "Hybrid retrieval with fusion, followed by reranking"
+        },
+        {
+          "id": "e",
+          "text": "Access control applied inside the search, not after it"
+        },
+        {
+          "id": "f",
+          "text": "Grounded generation with citations and abstention"
+        },
+        {
+          "id": "g",
+          "text": "Retrieval evaluated separately from generation on a labelled set"
+        },
+        {
+          "id": "h",
+          "text": "Names a metric for every stage"
+        },
+        {
+          "id": "i",
+          "text": "A release gate plus production monitoring, with failures fed back"
+        },
+        {
+          "id": "j",
+          "text": "Says what was left out and why"
+        }
+      ],
+      "commonMisses": [
+        "Starting with a vector database and a framework before asking about the documents and the users.",
+        "Giving one end-to-end accuracy number and no metric per stage.",
+        "Forgetting deletion, freshness and access rights."
+      ],
+      "followUps": [
+        "Recall at 10 is 0.9 and users still complain. Where do you look?",
+        "A document is deleted for legal reasons. How fast does it disappear from answers, and how do you prove it?",
+        "How does the design change at ten million documents, or with fifty tenants?",
+        "When would you add query rewriting or an agentic loop?"
+      ],
+      "ru": "Это главный вопрос на дизайн по RAG, и в его формулировке есть подсказка: «что ты измеряешь на каждом этапе». Проверяют, ведёшь ли ты дизайн от требований и метрик или от списка модных инструментов. Сильный ответ начинается с вопросов о документах, пользователях и цене ошибки, идёт по этапам и у каждого называет метрику. Сыплются на трёх вещах: одна общая цифра качества вместо метрик по этапам, проверка прав после поиска вместо фильтра внутри него, забытые удаление и свежесть.",
+      "concepts": [
+        "rag.hybrid-search",
+        "rag.reciprocal-rank-fusion",
+        "rag.reranker",
+        "rag.permission-aware-retrieval",
+        "rag.abstention",
+        "evals.golden-set",
+        "evals.recall-at-k",
+        "evals.ci-gate",
+        "rag.pipeline",
+        "rag.failure-points",
+        "rag.document-parsing",
+        "rag.chunking-structure-aware",
+        "rag.chunk-metadata",
+        "rag.incremental-indexing",
+        "rag.embedding-model",
+        "rag.bm25",
+        "rag.top-k-and-thresholds",
+        "rag.grounded-prompt",
+        "rag.citations",
+        "rag.values-from-tools",
+        "rag.index-versioning",
+        "rag.query-rewriting",
+        "rag.agentic-rag",
+        "rag.graph-rag"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Hybrid search using vectors and full-text search in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Cormack, Clarke, Buettcher (2009). Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods",
+          "url": "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Sentence Transformers documentation. Retrieve & Re-Rank",
+          "url": "https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM08:2025 Vector and Embedding Weaknesses",
+          "url": "https://genai.owasp.org/llmrisk/llm082025-vector-and-embedding-weaknesses/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Reduce hallucinations",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/strengthen-guardrails/reduce-hallucinations",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Es et al. (2023). RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+          "url": "https://arxiv.org/abs/2309.15217",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Barnett et al. (2024). Seven Failure Points When Engineering a Retrieval Augmented Generation System",
+          "url": "https://arxiv.org/abs/2401.05856",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag15.q1",
+      "module": "rag",
+      "source": {
+        "id": "rag15"
+      },
+      "evidence": "practice",
+      "kind": "concept",
+      "minutes": 5,
+      "question": "Why can hybrid search beat pure vector search?",
+      "questionRu": "Почему гибридный поиск может обойти чисто векторный?",
+      "employerType": "any",
+      "clarify": [
+        "What do users type: natural questions, or codes, names and exact phrases?",
+        "Do we have labelled questions to compare the two methods, and do we know which queries fail today?"
+      ],
+      "outline": [
+        {
+          "beat": "Short answer",
+          "say": "Because the two retrievers fail on different queries. Vector search matches meaning; keyword search matches exact tokens. Run together, each covers the other's misses."
+        },
+        {
+          "beat": "Where vectors miss",
+          "say": "Embeddings blur exact or rare tokens: product codes, names, error strings, clause numbers, new jargon. BM25 gives rare query terms a high weight, so it finds them."
+        },
+        {
+          "beat": "Where keywords miss",
+          "say": "Keyword search misses synonyms and paraphrases, such as 'time off' against 'leave'. Vector search catches those."
+        },
+        {
+          "beat": "Evidence",
+          "say": "On the BEIR benchmark, BM25 was a robust baseline, and dense retrievers often did worse outside their training domain. In Anthropic's tests, adding BM25 to contextual embeddings raised the cut in top-20 retrieval failures from 35 to 49 per cent."
+        },
+        {
+          "beat": "How to merge",
+          "say": "Their scores sit on different scales, so I fuse by rank with reciprocal rank fusion, with k = 60 as in the original paper, and I can weight one side. A reranker can follow."
+        },
+        {
+          "beat": "Cost",
+          "say": "A keyword index next to the vector index – in one engine such as Azure AI Search or Postgres, or in two systems kept in sync – plus a fusion step to tune and a little more latency."
+        },
+        {
+          "beat": "How I'd prove it",
+          "say": "Measure recall at k on labelled questions, sliced by query type. Hybrid should win on exact-token queries without losing on paraphrases."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Says the two methods fail on different kinds of queries"
+        },
+        {
+          "id": "b",
+          "text": "Names exact tokens – codes, names, numbers – as the weak spot of embeddings"
+        },
+        {
+          "id": "c",
+          "text": "Names synonyms and paraphrases as the weak spot of keyword search"
+        },
+        {
+          "id": "d",
+          "text": "Explains fusing by rank, because the raw scores are not comparable"
+        },
+        {
+          "id": "e",
+          "text": "Mentions the cost: a keyword index to maintain next to the vector one, a fusion step to tune, extra latency"
+        },
+        {
+          "id": "f",
+          "text": "Proposes measuring on labelled questions, sliced by query type"
+        },
+        {
+          "id": "g",
+          "text": "Backs the claim with evidence or a concrete example"
+        }
+      ],
+      "commonMisses": [
+        "Claiming hybrid always wins without saying for which queries.",
+        "Adding raw BM25 and cosine scores together.",
+        "Reporting one average, which hides the gain on code-like queries."
+      ],
+      "followUps": [
+        "How would you set the weights between the two retrievers?",
+        "When is pure vector search enough?",
+        "The corpus is in several languages. Does that change your answer?",
+        "Where does a reranker fit after hybrid search?"
+      ],
+      "ru": "Короткий вопрос на понимание, почему два поиска лучше одного. Ответ не «гибрид всегда лучше», а «они ошибаются на разных запросах»: векторы размывают точные токены (артикулы, фамилии, номера), поиск по словам не видит синонимов. Отсюда и способ слияния – по рангам, потому что шкалы оценок несравнимы. Сильный ответ называет цену (индекс по словам рядом с векторным – в том же движке или в отдельной системе, которую придётся синхронизировать, – настройка слияния, задержка) и предлагает доказать выигрыш замером по срезам типов запросов. Сыплются на сложении сырых оценок и на одной средней цифре, в которой выигрыш на «кодовых» запросах тонет.",
+      "concepts": [
+        "rag.hybrid-search",
+        "rag.bm25",
+        "rag.embedding-model",
+        "rag.reciprocal-rank-fusion",
+        "rag.reranker",
+        "evals.recall-at-k",
+        "evals.slices"
+      ],
+      "refs": [
+        {
+          "title": "Microsoft Learn. Hybrid search using vectors and full-text search in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-overview",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Thakur et al. (2021). BEIR: A Heterogenous Benchmark for Zero-shot Evaluation of Information Retrieval Models",
+          "url": "https://arxiv.org/abs/2104.08663",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Robertson, Zaragoza (2009). The Probabilistic Relevance Framework: BM25 and Beyond",
+          "url": "https://www.staff.city.ac.uk/~sbrp622/papers/foundations_bm25_review.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Cormack, Clarke, Buettcher (2009). Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods",
+          "url": "https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Relevance scoring in hybrid search using Reciprocal Rank Fusion (RRF)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/hybrid-search-ranking",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic (2024). Introducing Contextual Retrieval",
+          "url": "https://www.anthropic.com/research/contextual-retrieval",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "pgvector README. Open-source vector similarity search for Postgres",
+          "url": "https://github.com/pgvector/pgvector",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag15.q2",
+      "module": "rag",
+      "source": {
+        "id": "rag15"
+      },
+      "evidence": "practice",
+      "kind": "concept",
+      "minutes": 5,
+      "question": "When is a reranking step worth adding?",
+      "questionRu": "Когда стоит добавлять переранжирование?",
+      "employerType": "any",
+      "clarify": [
+        "How does recall at 50 compare with recall at the number of passages we send to the model?",
+        "What latency budget and cost per query do we have for retrieval?",
+        "How many candidates do we retrieve, and how long are they?"
+      ],
+      "outline": [
+        {
+          "beat": "Short answer",
+          "say": "When the right passage is usually retrieved but ranked too low to reach the prompt, and the measured gain pays for the extra latency."
+        },
+        {
+          "beat": "Diagnose first",
+          "say": "I compare recall at 50 with recall at 5 on labelled questions. A big gap means ranking is the problem, and a reranker can help. If recall at 50 is low as well, I fix retrieval first: a reranker cannot rescue what was never retrieved."
+        },
+        {
+          "beat": "How it works",
+          "say": "A cross-encoder reads the query and each candidate together and scores their relevance. That is more accurate than comparing two separate embeddings, but too slow for the whole corpus, so it runs only on a shortlist."
+        },
+        {
+          "beat": "Cost",
+          "say": "One model pass per candidate, so latency and cost grow with the number and length of candidates. Managed rerankers have limits: as of November 2026, Azure's semantic ranker rescores only the top 50, and Databricks says its reranker typically adds under a second."
+        },
+        {
+          "beat": "Side benefit",
+          "say": "Better ordering lets me send fewer passages, which lowers the generation cost and leaves fewer distractors in the context."
+        },
+        {
+          "beat": "Evidence",
+          "say": "Anthropic reranked the top 150 chunks and kept 20; the reranker raised the cut in top-20 retrieval failures from 49 to 67 per cent. Nogueira and Cho's BERT reranker beat the previous best MS MARCO result by 27 per cent relative in MRR at 10."
+        },
+        {
+          "beat": "Decision rule",
+          "say": "I keep it if nDCG or recall at the final k rises on the labelled set and the p95 latency stays within budget. Otherwise I tune retrieval or rerank fewer candidates."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "States the condition: the answer is retrieved but ranked too low"
+        },
+        {
+          "id": "b",
+          "text": "Diagnoses with recall at a large k against recall at the final k"
+        },
+        {
+          "id": "c",
+          "text": "Says a reranker cannot fix candidates that were never retrieved"
+        },
+        {
+          "id": "d",
+          "text": "Explains why a cross-encoder is more accurate and why it runs only on a shortlist"
+        },
+        {
+          "id": "e",
+          "text": "Names latency and cost growing with the number of candidates"
+        },
+        {
+          "id": "f",
+          "text": "Mentions sending fewer, better passages to the model"
+        },
+        {
+          "id": "g",
+          "text": "Gives a keep-or-drop rule: the measured gain against the latency budget"
+        }
+      ],
+      "commonMisses": [
+        "Adding a reranker to fix poor recall.",
+        "Reranking hundreds of long candidates and blowing the latency budget.",
+        "Not measuring before and after on the same labelled set."
+      ],
+      "followUps": [
+        "How many candidates would you rerank, and how do you choose the number?",
+        "The reranker adds 600 milliseconds. What can you trade?",
+        "Would you use the reranker's score to decide when to decline an answer?",
+        "When would you fine-tune your own reranker?"
+      ],
+      "ru": "Вопрос про условие применения, а не про то, что такое реранкер. Ключ – диагностика: сравнить полноту на 50 кандидатах и на тех 5, что идут в промпт. Если на 50 нужный отрывок есть, а на 5 его нет – это работа для переранжирования. Если и на 50 нет – реранкер бесполезен, чинить надо поиск. Сильный ответ объясняет, почему кросс-энкодер точнее и почему его гоняют только по короткому списку, называет цену в миллисекундах и даёт правило «оставляем, если прирост на размеченном наборе окупает задержку». Сыплются на попытке лечить переранжированием плохую полноту.",
+      "concepts": [
+        "rag.reranker",
+        "rag.top-k-and-thresholds",
+        "rag.context-budget",
+        "rag.hybrid-search",
+        "evals.recall-at-k",
+        "evals.ndcg",
+        "serving.latency-percentiles",
+        "sysdesign.latency-budget"
+      ],
+      "refs": [
+        {
+          "title": "Sentence Transformers documentation. Retrieve & Re-Rank",
+          "url": "https://sbert.net/examples/sentence_transformer/applications/retrieve_rerank/README.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Nogueira, Cho (2019). Passage Re-ranking with BERT",
+          "url": "https://arxiv.org/abs/1901.04085",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic (2024). Introducing Contextual Retrieval",
+          "url": "https://www.anthropic.com/research/contextual-retrieval",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Semantic ranking overview in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/semantic-search-overview",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Databricks documentation. Query an AI Search index",
+          "url": "https://docs.databricks.com/aws/en/ai-search/query-ai-search",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Databricks documentation. AI Search retrieval quality guide",
+          "url": "https://docs.databricks.com/aws/en/ai-search/retrieval-quality",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "rag15.q3",
+      "module": "rag",
+      "source": {
+        "id": "rag15"
+      },
+      "evidence": "practice",
+      "kind": "concept",
+      "minutes": 5,
+      "question": "A RAG system returns irrelevant answers. How do you debug it?",
+      "questionRu": "RAG-система отвечает не по делу. Как ты ищешь причину?",
+      "employerType": "any",
+      "clarify": [
+        "Irrelevant how: off-topic, from the wrong document, from the right document but the wrong part, or out of date?",
+        "Is it every question or a slice – one product, recent documents, follow-up questions?",
+        "Do we log what was retrieved and what reached the prompt, and is there a labelled set?"
+      ],
+      "outline": [
+        {
+          "beat": "Frame",
+          "say": "I don't start by changing the prompt. I collect failing examples and find the stage that breaks, because each stage has a different fix."
+        },
+        {
+          "beat": "Reproduce with traces",
+          "say": "For each bad answer I read the trace: the query as it was actually searched, the retrieved chunks with their scores, what reached the prompt, and the answer."
+        },
+        {
+          "beat": "Split retrieval from generation",
+          "say": "If the right chunk was never retrieved, it's a retrieval problem. If it was in the context and the answer ignored it, it's generation. On a labelled set I measure both: recall at k and faithfulness."
+        },
+        {
+          "beat": "Retrieval checks",
+          "say": "I check the query as it was actually searched, whether the document is in the index, current and sensibly chunked, and whether a filter excluded it. Then I check where it ranks and whether the system answers even when every score is low."
+        },
+        {
+          "beat": "Generation checks",
+          "say": "Too many passages, conflicting versions, no instruction to answer only from the context, or an out-of-scope question that should have been declined."
+        },
+        {
+          "beat": "Group and fix",
+          "say": "I group the failures by cause, fix the biggest group first, and add the cases to the regression set."
+        },
+        {
+          "beat": "Verify",
+          "say": "I rerun the labelled suite and compare per-stage metrics and slices, not one overall score."
+        }
+      ],
+      "mustInclude": [
+        {
+          "id": "a",
+          "text": "Starts from failing examples and traces, not from prompt changes"
+        },
+        {
+          "id": "b",
+          "text": "Separates 'not retrieved' from 'retrieved but not used'"
+        },
+        {
+          "id": "c",
+          "text": "Checks the query, the index contents and freshness, the chunking and the filters"
+        },
+        {
+          "id": "d",
+          "text": "Checks the ranking position and whether low-score results still produce answers"
+        },
+        {
+          "id": "e",
+          "text": "Checks the context assembly and the prompt for grounding and declining"
+        },
+        {
+          "id": "f",
+          "text": "Uses per-stage metrics on a labelled set"
+        },
+        {
+          "id": "g",
+          "text": "Groups failures by cause and adds them to a regression set"
+        }
+      ],
+      "commonMisses": [
+        "Swapping in a bigger model before looking at what was retrieved.",
+        "Judging from a handful of examples without a labelled set or per-stage metrics.",
+        "Forgetting that vector search always returns something, even for off-topic questions."
+      ],
+      "followUps": [
+        "The trace shows the right passages, yet the answer is still off. What next?",
+        "Only questions about recent documents fail. What do you suspect?",
+        "How would you catch this kind of regression before users do?"
+      ],
+      "ru": "Проверяют метод, а не набор советов: идёшь ли ты от конкретных провалов и трасс к этапу, который сломался. Главное разделение – «нужного куска нет в выдаче» и «кусок был, но модель им не воспользовалась»; лечатся они в разных местах. Дальше – по списку: запрос (не потерял ли контекст разговора), индекс (есть ли документ, свежий ли, как порезан), фильтры, место в выдаче, порог (векторный поиск отдаёт что-то всегда), сборка контекста и промпт. Сильный ответ заканчивается группировкой провалов по причинам и регрессионным набором. Сыплются на «поменяю модель» до того, как посмотрели, что было найдено.",
+      "concepts": [
+        "rag.failure-points",
+        "rag.query-rewriting",
+        "rag.stale-index",
+        "rag.chunking-structure-aware",
+        "rag.metadata-filtering",
+        "rag.top-k-and-thresholds",
+        "rag.context-budget",
+        "rag.grounded-prompt",
+        "rag.abstention",
+        "evals.recall-at-k",
+        "evals.faithfulness",
+        "evals.failure-clustering",
+        "evals.regression-set",
+        "platform.tracing"
+      ],
+      "refs": [
+        {
+          "title": "Barnett et al. (2024). Seven Failure Points When Engineering a Retrieval Augmented Generation System",
+          "url": "https://arxiv.org/abs/2401.05856",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Es et al. (2023). RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+          "url": "https://arxiv.org/html/2309.15217",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Learn. Create a vector query in Foundry IQ (Azure AI Search)",
+          "url": "https://learn.microsoft.com/en-us/azure/search/vector-search-how-to-query",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "MLflow documentation. LLM tracing and agent observability",
+          "url": "https://mlflow.org/docs/latest/genai/tracing/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    }
+  ]
+}

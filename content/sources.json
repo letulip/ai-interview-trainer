@@ -1,0 +1,26 @@
+{
+  "sources": [
+    {
+      "id": "au55",
+      "title": "Australia AI Engineering Interview Insider 2027",
+      "author": "AI Engineering Insider",
+      "url": "https://aiengineeringinsider.substack.com/p/australia-ai-engineering-interview",
+      "accessed": "2026-11-29",
+      "noteRu": "Статья с 50 из 55 вопросов и подсказками к ним. Названия всех 55 – в оглавлении бесплатного превью гайда. Полные ответы – в платном PDF, он не используется."
+    },
+    {
+      "id": "rag15",
+      "title": "RAG Cheatsheet",
+      "author": "Bharath Reddy",
+      "url": "https://www.linkedin.com/posts/bharath-reddy-35a405195_rag-cheatsheet-ugcPost-7532377280715644929-aM6R/",
+      "accessed": "2026-11-29",
+      "noteRu": "Шпаргалка на 17 страниц из 15 частей. Берём структуру словаря и четыре вопроса «когда и зачем» из текста поста."
+    },
+    {
+      "id": "own",
+      "title": "Questions written for this trainer",
+      "author": "ai-interview-trainer",
+      "noteRu": "Вопросы, которые мы написали сами по темам, где в источниках вопросов нет."
+    }
+  ]
+}

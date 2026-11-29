@@ -1,0 +1,29 @@
+{
+  "contentVersion": 3,
+  "modules": [
+    {
+      "id": "beta",
+      "order": 2,
+      "wave": 2,
+      "title": "Beta topics",
+      "titleRu": "Бета",
+      "summaryRu": "Модуль без файла понятий: он ещё пишется."
+    },
+    {
+      "id": "alpha",
+      "order": 1,
+      "wave": 1,
+      "title": "Alpha topics",
+      "titleRu": "Альфа",
+      "summaryRu": "Модуль с понятиями и листами ответов."
+    },
+    {
+      "id": "gamma",
+      "order": 3,
+      "wave": 1,
+      "title": "Gamma topics",
+      "titleRu": "Гамма",
+      "summaryRu": "Второй модуль первой волны."
+    }
+  ]
+}

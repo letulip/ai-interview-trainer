@@ -1,0 +1,81 @@
+{
+  "module": "au-rules",
+  "questions": [
+    {
+      "id": "au55.q39",
+      "module": "au-rules",
+      "source": {
+        "id": "au55",
+        "ref": "Q39"
+      },
+      "evidence": "posting",
+      "kind": "case",
+      "minutes": 10,
+      "question": "A department wants a generative AI assistant that helps caseworkers summarise files and draft letters. Under the federal AI policy, what must be in place before go-live, and what do you build to meet it?",
+      "questionRu": "Ведомство хочет ассистента на генеративном ИИ, который помогает кураторам дел резюмировать материалы и составлять письма. Что по федеральной политике в области ИИ должно быть готово до запуска и что ты для этого строишь?",
+      "employerType": "government",
+      "employer": "Federal department",
+      "role": "Senior AI Engineer",
+      "year": 2026,
+      "hub": "canberra",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q40",
+      "module": "au-rules",
+      "source": {
+        "id": "au55",
+        "ref": "Q40"
+      },
+      "evidence": "posting",
+      "kind": "concept",
+      "minutes": 10,
+      "question": "How would you map the Australian Government AI technical standard onto your engineering lifecycle so that a team can follow it without slowing down?",
+      "questionRu": "Как наложить технический стандарт правительства Австралии по ИИ на инженерный жизненный цикл, чтобы команда его соблюдала и не теряла скорость?",
+      "employerType": "government",
+      "employer": "Federal agency",
+      "role": "AI Engineer",
+      "year": 2026,
+      "hub": "canberra",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q44",
+      "module": "au-rules",
+      "source": {
+        "id": "au55",
+        "ref": "Q44"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 10,
+      "question": "An agency uses an LLM to help officers assess eligibility. How do you design for the Privacy Act's transparency duty on automated decisions, and for a person's ability to contest the outcome?",
+      "questionRu": "Ведомство использует LLM, чтобы помогать сотрудникам оценивать право на услугу. Как учесть в дизайне требование закона о приватности раскрывать автоматизированные решения и право человека оспорить результат?",
+      "employerType": "government",
+      "employer": "Federal agency",
+      "role": "AI Engineer",
+      "year": 2026,
+      "hub": "canberra",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q45",
+      "module": "au-rules",
+      "source": {
+        "id": "au55",
+        "ref": "Q45"
+      },
+      "evidence": "practice",
+      "kind": "design",
+      "minutes": 20,
+      "question": "Design retrieval-augmented generation over government information classified above OFFICIAL. What changes in hosting, access control, logging and the choice of model?",
+      "questionRu": "Спроектируй RAG по государственной информации с грифом выше OFFICIAL. Что меняется в размещении, контроле доступа, журналировании и выборе модели?",
+      "employerType": "government",
+      "employer": "Practice question",
+      "hub": "canberra",
+      "reconstructed": true,
+      "noteRu": "Формулировка восстановлена по названию карточки в оглавлении превью гайда («RAG over information above OFFICIAL»): текста вопроса в открытом доступе нет, у автора он может быть другим. В оглавлении карточка помечена как практика: вопрос написан авторами гайда.",
+      "status": "stub"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+{
+  "module": "serving",
+  "questions": [
+    {
+      "id": "au55.q04",
+      "module": "serving",
+      "source": {
+        "id": "au55",
+        "ref": "Q04"
+      },
+      "evidence": "reported",
+      "kind": "concept",
+      "minutes": 5,
+      "question": "How can you cut a model's latency – by shrinking it or by other means – without losing much quality? Explain how teacher-student distillation works.",
+      "questionRu": "Как снизить задержку модели – уменьшением числа параметров или иначе – без заметной потери качества? Объясни, как работает дистилляция «учитель – ученик».",
+      "employerType": "product",
+      "employer": "Atlassian",
+      "role": "Senior ML Engineer",
+      "year": 2025,
+      "hub": "sydney",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q10",
+      "module": "serving",
+      "source": {
+        "id": "au55",
+        "ref": "Q10"
+      },
+      "evidence": "reported",
+      "kind": "behavioural",
+      "minutes": 5,
+      "question": "What is the largest model you have trained yourself?",
+      "questionRu": "Какую самую большую модель ты обучал сам?",
+      "employerType": "enterprise",
+      "employer": "Australian Unity",
+      "role": "AI Engineer",
+      "year": 2026,
+      "hub": "melbourne",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q38",
+      "module": "serving",
+      "source": {
+        "id": "au55",
+        "ref": "Q38"
+      },
+      "evidence": "practice",
+      "kind": "design",
+      "minutes": 20,
+      "question": "Size on-premise inference for an open-weights model with about 70 billion parameters: memory, number of GPUs, expected throughput, and what quantisation changes.",
+      "questionRu": "Рассчитай локальный инференс для открытой модели примерно на 70 миллиардов параметров: память, число GPU, ожидаемая пропускная способность и что меняет квантование.",
+      "employerType": "government",
+      "employer": "Practice question",
+      "hub": "adelaide",
+      "reconstructed": true,
+      "noteRu": "Формулировка восстановлена по названию карточки в оглавлении превью гайда («Sizing on-premise inference for a 70B model»): текста вопроса в открытом доступе нет, у автора он может быть другим. В оглавлении карточка помечена как практика: вопрос написан авторами гайда.",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q52",
+      "module": "serving",
+      "source": {
+        "id": "au55",
+        "ref": "Q52"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 20,
+      "question": "You have to self-host an open-weights model for an internal assistant. How do you serve it, how do you size the hardware, and how do you work out the cost of one request?",
+      "questionRu": "Нужно самому разместить открытую модель для внутреннего ассистента. Как её подавать, как рассчитать железо и как посчитать стоимость одного запроса?",
+      "employerType": "any",
+      "employer": "Core question (every hub)",
+      "hub": "core",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q54",
+      "module": "serving",
+      "source": {
+        "id": "au55",
+        "ref": "Q54"
+      },
+      "evidence": "posting",
+      "kind": "concept",
+      "minutes": 10,
+      "question": "Prompting, RAG or fine-tuning – how do you choose? And if you do fine-tune, how do you do it safely?",
+      "questionRu": "Промптинг, RAG или дообучение – как выбрать? И если дообучать, то как делать это безопасно?",
+      "employerType": "any",
+      "employer": "Core question (every hub)",
+      "hub": "core",
+      "status": "stub"
+    },
+    {
+      "id": "own.million-queries-cost",
+      "module": "serving",
+      "source": {
+        "id": "own"
+      },
+      "evidence": "own",
+      "kind": "case",
+      "minutes": 10,
+      "question": "Your application handles a million LLM calls a day. Where do you look to cut the bill without hurting quality?",
+      "questionRu": "Приложение делает миллион вызовов LLM в день. Где искать экономию, не теряя в качестве?",
+      "employerType": "any",
+      "status": "stub"
+    }
+  ]
+}

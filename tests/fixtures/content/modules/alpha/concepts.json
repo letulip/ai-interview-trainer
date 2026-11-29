@@ -1,0 +1,81 @@
+{
+  "module": "alpha",
+  "concepts": [
+    {
+      "id": "alpha.one",
+      "module": "alpha",
+      "term": "Alpha one",
+      "level": 2,
+      "what": "What Alpha one is, in one plain sentence for the tests.",
+      "when": "When to use Alpha one, in one plain sentence for the tests.",
+      "cost": "What Alpha one costs, in one plain sentence for the tests.",
+      "scenario": "A situation that calls for this technique without naming it.",
+      "ru": "Пояснение для тестов: что это такое, когда применять и где подвох, простыми словами и без перевода.",
+      "refs": [
+        {
+          "title": "A primary source",
+          "url": "https://example.org/source",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "alpha.two",
+      "module": "alpha",
+      "term": "Alpha two",
+      "level": 1,
+      "what": "What Alpha two is, in one plain sentence for the tests.",
+      "when": "When to use Alpha two, in one plain sentence for the tests.",
+      "cost": "What Alpha two costs, in one plain sentence for the tests.",
+      "scenario": "A situation that calls for this technique without naming it.",
+      "ru": "Пояснение для тестов: что это такое, когда применять и где подвох, простыми словами и без перевода.",
+      "refs": [
+        {
+          "title": "A primary source",
+          "url": "https://example.org/source",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "alpha.three",
+      "module": "alpha",
+      "term": "Alpha three",
+      "level": 3,
+      "what": "What Alpha three is, in one plain sentence for the tests.",
+      "when": "When to use Alpha three, in one plain sentence for the tests.",
+      "cost": "What Alpha three costs, in one plain sentence for the tests.",
+      "scenario": "A situation that calls for this technique without naming it.",
+      "ru": "Пояснение для тестов: что это такое, когда применять и где подвох, простыми словами и без перевода.",
+      "refs": [
+        {
+          "title": "A primary source",
+          "url": "https://example.org/source",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "alpha.four",
+      "module": "alpha",
+      "term": "Alpha four",
+      "level": 1,
+      "what": "What Alpha four is, in one plain sentence for the tests.",
+      "when": "When to use Alpha four, in one plain sentence for the tests.",
+      "cost": "What Alpha four costs, in one plain sentence for the tests.",
+      "scenario": "A situation that calls for this technique without naming it.",
+      "ru": "Пояснение для тестов: что это такое, когда применять и где подвох, простыми словами и без перевода.",
+      "refs": [
+        {
+          "title": "A primary source",
+          "url": "https://example.org/source",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "draft"
+    }
+  ]
+}

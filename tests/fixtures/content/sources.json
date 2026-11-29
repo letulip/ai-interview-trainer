@@ -1,0 +1,6 @@
+{
+  "sources": [
+    { "id": "au55", "title": "A guide with fifty-five questions", "author": "Fixture author", "url": "https://example.org/guide", "accessed": "2026-11-29" },
+    { "id": "own", "title": "Questions written for the tests", "author": "tests" }
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "module": "cloud",
+  "questions": [
+    {
+      "id": "au55.q14",
+      "module": "cloud",
+      "source": {
+        "id": "au55",
+        "ref": "Q14"
+      },
+      "evidence": "reported",
+      "kind": "concept",
+      "minutes": 10,
+      "question": "Compare how you would orchestrate AI workloads on AWS and on Azure.",
+      "questionRu": "Сравни оркестрацию ИИ-нагрузок на AWS и на Azure.",
+      "employerType": "enterprise",
+      "employer": "Telstra",
+      "role": "Architect",
+      "year": 2025,
+      "hub": "melbourne",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q41",
+      "module": "cloud",
+      "source": {
+        "id": "au55",
+        "ref": "Q41"
+      },
+      "evidence": "posting",
+      "kind": "concept",
+      "minutes": 10,
+      "question": "When would you build an agent in Copilot Studio, and when would you write a custom agent on Azure AI Foundry or in code?",
+      "questionRu": "Когда собирать агента в Copilot Studio, а когда писать своего на Azure AI Foundry или в коде?",
+      "employerType": "government",
+      "employer": "Federal department",
+      "role": "Enterprise AI lead (NV1 clearance)",
+      "year": 2026,
+      "hub": "canberra",
+      "status": "stub"
+    }
+  ]
+}

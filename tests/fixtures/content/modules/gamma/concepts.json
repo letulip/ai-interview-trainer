@@ -1,0 +1,43 @@
+{
+  "module": "gamma",
+  "concepts": [
+    {
+      "id": "gamma.first",
+      "module": "gamma",
+      "term": "Gamma first",
+      "level": 1,
+      "what": "What Gamma first is, in one plain sentence for the tests.",
+      "when": "When to use Gamma first, in one plain sentence for the tests.",
+      "cost": "What Gamma first costs, in one plain sentence for the tests.",
+      "scenario": "A situation that calls for this technique without naming it.",
+      "ru": "Пояснение для тестов: что это такое, когда применять и где подвох, простыми словами и без перевода.",
+      "refs": [
+        {
+          "title": "A primary source",
+          "url": "https://example.org/source",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "draft"
+    },
+    {
+      "id": "gamma.second",
+      "module": "gamma",
+      "term": "Gamma second",
+      "level": 2,
+      "what": "What Gamma second is, in one plain sentence for the tests.",
+      "when": "When to use Gamma second, in one plain sentence for the tests.",
+      "cost": "What Gamma second costs, in one plain sentence for the tests.",
+      "scenario": "A situation that calls for this technique without naming it.",
+      "ru": "Пояснение для тестов: что это такое, когда применять и где подвох, простыми словами и без перевода.",
+      "refs": [
+        {
+          "title": "A primary source",
+          "url": "https://example.org/source",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "draft"
+    }
+  ]
+}

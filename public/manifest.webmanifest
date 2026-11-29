@@ -1,0 +1,19 @@
+{
+  "name": "Тренажёр к интервью",
+  "short_name": "Тренажёр",
+  "description": "Личный тренажёр к интервью AI-инженера: карточки с повторениями и ответы вслух под таймер.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "lang": "ru",
+  "dir": "ltr",
+  "background_color": "#f4f3ef",
+  "theme_color": "#255d8f",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

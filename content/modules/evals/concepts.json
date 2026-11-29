@@ -1,0 +1,1447 @@
+{
+  "module": "evals",
+  "concepts": [
+    {
+      "id": "evals.golden-set",
+      "module": "evals",
+      "term": "Golden set",
+      "termRu": "Эталонный набор",
+      "level": 1,
+      "what": "A fixed, versioned set of real inputs, each with a reference answer or a pass rule, on which every version of the system is scored.",
+      "when": "Build it before you tune anything, from real user questions and known edge cases, so that changes to prompts, models or retrieval are compared on the same ground.",
+      "cost": "Labels need domain experts and upkeep. A set made of guesses rather than real traffic measures the wrong thing, and a small set cannot tell close versions apart.",
+      "scenario": "The team changes the prompt every week and argues from a handful of screenshots about whether answers got better. What do you build first, and from what data?",
+      "example": "Start with 20 to 50 tasks taken from real failures, each with a reference answer that two domain experts would grade the same way, then grow the set from production logs.",
+      "ru": "Набор реальных вопросов с эталонными ответами или правилами проверки, на котором меряют каждую версию системы. Он зафиксирован и версионирован, иначе сравнение «до» и «после» ничего не значит. Вопросы берут из живого трафика и логов, а не придумывают: выдуманные вопросы проверяют не то, о чём спрашивают люди. Подвох – в разметке. Эталон должен быть таким, чтобы два эксперта независимо поставили одну и ту же оценку, иначе шум разметки съест разницу между версиями.",
+      "related": [
+        "evals.slices",
+        "evals.regression-set",
+        "evals.holdout-set",
+        "evals.feedback-loop"
+      ],
+      "refs": [
+        {
+          "title": "Claude Platform Docs. Define success criteria and build evaluations",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI API Docs. Evaluation best practices",
+          "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.slices",
+      "module": "evals",
+      "term": "Slices",
+      "termRu": "Срезы",
+      "level": 2,
+      "what": "Subsets of the eval set grouped by something that matters – query type, customer, language, difficulty – with every metric reported per subset as well as overall.",
+      "when": "Use them whenever traffic is mixed. An average can rise while one important group gets worse, so release decisions are made per subset, not on the overall number.",
+      "cost": "Each subset needs enough cases to give a stable number, so the set grows. Many subsets also mean many comparisons, and some differences will look real by chance.",
+      "scenario": "Overall accuracy went up two points after a model swap, yet the support team says answers about refunds got worse. How should the results have been reported to catch this?",
+      "example": "As of November 2026, TensorFlow Model Analysis computes the same metrics for the whole set and for each value of a chosen feature, such as age, so slices can be compared with the overall number.",
+      "ru": "Срез – подмножество набора по признаку, важному для дела: тип запроса, клиент, язык, сложность. Метрики считают по каждому срезу, а не только в среднем. Среднее легко растёт, пока один важный срез падает: модель стала лучше на частых простых вопросах и хуже на редких дорогих. Подвох: в маленьком срезе мало примеров, и разница может оказаться случайной, поэтому срезам нужны доверительные интервалы и достаточный размер.",
+      "related": [
+        "evals.golden-set",
+        "evals.confidence-intervals",
+        "evals.ci-gate",
+        "evals.fairness-testing"
+      ],
+      "refs": [
+        {
+          "title": "TensorFlow Model Analysis. Getting Started with TensorFlow Model Analysis",
+          "url": "https://www.tensorflow.org/tfx/model_analysis/get_started",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Chung et al. (2018). Automated Data Slicing for Model Validation: A Big Data – AI Integration Approach",
+          "url": "https://arxiv.org/abs/1807.06068",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "NIST (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0), NIST AI 100-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.adversarial-set",
+      "module": "evals",
+      "term": "Adversarial set",
+      "termRu": "Состязательный набор",
+      "level": 2,
+      "what": "Inputs written to make the system fail on purpose: prompt injections, out-of-scope requests, tricky phrasings and edge cases that real users rarely send but attackers will.",
+      "when": "Keep one next to the golden set for any system that faces the public or reads untrusted content. Score it separately, because its pass rate means something different.",
+      "cost": "It goes stale as attacks evolve, so it needs regular refresh, ideally from a red team. Hand-written cases are expensive and narrow, and generated ones need review.",
+      "scenario": "All tests built from real traffic pass, but you know people will try to talk the assistant out of its rules or hide instructions in uploaded files. How do you test for that before launch?",
+      "example": "OWASP lists adversarial testing and attack simulations among the mitigations for prompt injection. Perez et al. let one language model write test cases for another and found tens of thousands of offensive replies.",
+      "ru": "Набор входов, которые специально пытаются сломать систему: инъекции, просьбы вне задачи, хитрые формулировки, крайние случаи. Его держат отдельно от эталонного набора и считают отдельно: доля отбитых атак – другая метрика, чем качество на обычных вопросах. Подвох: атаки устаревают, поэтому набор пополняют, лучше силами независимой красной команды. Генерировать атаки другой моделью дешевле, чем писать руками, но результаты надо просматривать.",
+      "related": [
+        "security.red-teaming",
+        "security.injection-tests-in-ci",
+        "security.indirect-prompt-injection",
+        "evals.golden-set"
+      ],
+      "refs": [
+        {
+          "title": "OWASP Gen AI Security Project. LLM01:2025 Prompt Injection",
+          "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Perez et al. (2022). Red Teaming Language Models with Language Models",
+          "url": "https://arxiv.org/abs/2202.03286",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI API Docs. Evaluation best practices",
+          "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.regression-set",
+      "module": "evals",
+      "term": "Regression set",
+      "termRu": "Регрессионный набор",
+      "level": 2,
+      "what": "Cases the system used to get wrong, or must never get wrong, kept as tests that every new version has to keep passing.",
+      "when": "Add a case every time a bug is fixed or a user reports a failure, and run the set on every change, so that old failures cannot quietly return.",
+      "cost": "It only covers what has already broken, so it says little about new risks. It keeps growing and needs pruning, and a pass rate near 100 per cent can hide a new weakness elsewhere.",
+      "scenario": "A bug in how the assistant reads dates was fixed in March, and in June it is back after a prompt change. What practice would have caught it?",
+      "example": "Anthropic separates capability evals, which start with a low pass rate, from regression evals, which should stay near 100 per cent. A drop in a regression eval is the signal that something broke.",
+      "ru": "Набор прошлых ошибок и случаев, которые нельзя ломать. Каждый исправленный баг превращается в тест, и все новые версии должны его проходить. В отличие от набора на способности, где ждут роста с низкой стартовой доли, здесь доля должна держаться около 100 %, и любое падение – тревога. Подвох: этот набор смотрит назад и не ловит новые риски, а без чистки разрастается и замедляет прогоны.",
+      "related": [
+        "evals.feedback-loop",
+        "evals.ci-gate",
+        "evals.golden-set"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI API Docs. Evaluation best practices",
+          "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.holdout-set",
+      "module": "evals",
+      "term": "Frozen hold-out set",
+      "termRu": "Замороженный отложенный набор",
+      "level": 3,
+      "what": "Labelled cases set aside and never used while tuning prompts, retrieval or judges, opened only for a final check of a release candidate.",
+      "when": "Use it once a team iterates many times against the same dev set. Scores on that set creep upward because choices were fitted to it, and the untouched set shows whether gains are real.",
+      "cost": "It locks away labelled data you cannot learn from. Every look leaks a little information, so it is used rarely and refreshed, and it must never appear in prompts or few-shot examples.",
+      "scenario": "After two months of prompt tweaks the dev-set score climbed from 71 to 88 per cent, but users notice little change. How do you check whether the gain is real?",
+      "example": "Dwork et al. show that choosing new hypotheses after seeing results on the same holdout can overfit the holdout itself, so its scores stop reflecting new data.",
+      "ru": "Отложенный набор, который не трогают во время настройки: ни промпты, ни поиск, ни судью под него не подгоняют. Его открывают редко, для финальной проверки кандидата. Если сто раз крутить промпт на одном наборе, оценка на нём растёт просто потому, что решения подогнаны под него. Подвох: каждый взгляд немного «расходует» отложенный набор, поэтому смотрят редко и время от времени его обновляют. И его вопросы не должны попадать в промпт или примеры.",
+      "related": [
+        "evals.golden-set",
+        "evals.ci-gate",
+        "evals.eval-variance"
+      ],
+      "refs": [
+        {
+          "title": "Dwork et al. (2015). Generalization in Adaptive Data Analysis and Holdout Reuse",
+          "url": "https://arxiv.org/abs/1506.02629",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Define success criteria and build evaluations",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.recall-at-k",
+      "module": "evals",
+      "term": "Recall@k",
+      "termRu": "Полнота на k",
+      "level": 1,
+      "what": "The share of all relevant documents for a query that appear in the top k results, averaged over the test queries.",
+      "when": "Use it to judge the retrieval stage of RAG on its own. If the needed passage is not in the top k, the model never sees it, whatever the prompt says.",
+      "cost": "It ignores order inside the top k and needs labels saying which passages are relevant. It says nothing about the answer, only about what reached the prompt.",
+      "scenario": "Answers are often wrong, and you suspect the model is never even shown the passage that holds the answer. Which number do you compute first, and on what data?",
+      "example": "A question has three relevant chunks, and two of them are among the top five results: recall at 5 is 2 / 3, about 0.67.",
+      "ru": "Какая доля всех нужных документов попала в первые k результатов. Это главная метрика поиска в RAG: если нужного отрывка нет в первых k, модель его не увидит, как ни пиши промпт. Порядок внутри первых k она не учитывает. Нужна разметка: для каждого вопроса известно, какие отрывки релевантны. Подвох: высокая полнота на 50 и низкая на 5 значит, что отрывок найден, но стоит слишком низко, – это работа для переранжирования, а не для нового поиска.",
+      "related": [
+        "evals.precision-at-k",
+        "evals.mrr",
+        "evals.ndcg",
+        "rag.reranker",
+        "evals.golden-set"
+      ],
+      "refs": [
+        {
+          "title": "Elastic. Ranking evaluation API (Elasticsearch Guide 7.17)",
+          "url": "https://www.elastic.co/guide/en/elasticsearch/reference/7.17/search-rank-eval.html",
+          "accessed": "2026-11-29",
+          "note": "Older docs version that is no longer updated; the current version of the page has no metric definitions."
+        },
+        {
+          "title": "Es et al. (2023). RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+          "url": "https://arxiv.org/abs/2309.15217",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.precision-at-k",
+      "module": "evals",
+      "term": "Precision@k",
+      "termRu": "Точность на k",
+      "level": 1,
+      "what": "The share of the top k results that are relevant to the query, averaged over the test queries.",
+      "when": "Use it when the top results go straight into a prompt or onto a screen, and every irrelevant passage costs tokens, latency or the reader's attention.",
+      "cost": "It ignores order within the top k. It is capped when a query has fewer relevant documents than k, so an average mixes easy and hard queries unfairly.",
+      "scenario": "The prompt gets ten retrieved passages, most of them off topic, and the answers ramble. Which retrieval number shows the problem?",
+      "example": "Two of the top five passages are relevant: precision at 5 is 0.4. If only one relevant passage exists, the best possible precision at 5 is 0.2.",
+      "ru": "Какая доля первых k результатов действительно релевантна. Полезна, когда первые результаты сразу идут в промпт или на экран: каждый лишний отрывок стоит токенов и отвлекает модель. Как и полнота, не видит порядка внутри первых k. Подвох: если у вопроса всего один релевантный отрывок, точность на 5 не поднимется выше 0,2, и среднее по вопросам смешивает лёгкие и трудные случаи. Поэтому её читают вместе с полнотой.",
+      "related": [
+        "evals.recall-at-k",
+        "evals.ndcg",
+        "rag.top-k-and-thresholds"
+      ],
+      "refs": [
+        {
+          "title": "Elastic. Ranking evaluation API (Elasticsearch Guide 7.17)",
+          "url": "https://www.elastic.co/guide/en/elasticsearch/reference/7.17/search-rank-eval.html",
+          "accessed": "2026-11-29",
+          "note": "Older docs version that is no longer updated; the current version of the page has no metric definitions."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.mrr",
+      "module": "evals",
+      "term": "Mean reciprocal rank",
+      "termRu": "Средний обратный ранг",
+      "level": 2,
+      "what": "For each query, take one over the rank of the first relevant result, or zero if none appears within the cut-off, then average over all queries.",
+      "when": "Use it when one good result is enough, such as a lookup or a question with one known answer, and what matters is how high the first right result sits.",
+      "cost": "It looks only at the first relevant hit and ignores the rest. Per-query values move in coarse steps of 1, 0.5, 0.33 and so on, and graded relevance is lost.",
+      "scenario": "Staff search for one specific policy clause and open only the first link they see. Which ranking number reflects how quickly they find it?",
+      "example": "Three queries: the first relevant result is at rank 1, at rank 3, and nowhere in the top 5. The score is (1 + 1/3 + 0) / 3, about 0.44.",
+      "ru": "Для каждого запроса берут единицу, делённую на место первого правильного результата (ноль, если в пределах отсечки его нет), и усредняют по запросам. Подходит, когда пользователю нужен один правильный ответ и важно, насколько высоко он стоит. Именно ею оценивали системы в вопросно-ответной дорожке TREC-8. Подвох: учитывается только первое попадание, остальные релевантные результаты не влияют, а значение по запросу скачет ступеньками: 1, 0,5, 0,33.",
+      "related": [
+        "evals.recall-at-k",
+        "evals.ndcg"
+      ],
+      "refs": [
+        {
+          "title": "Voorhees. The TREC-8 Question Answering Track Report (NIST SP 500-246)",
+          "url": "https://trec.nist.gov/pubs/trec8/papers/qa_report.pdf",
+          "accessed": "2026-11-29",
+          "note": "Scanned PDF: the text is stored as images, so read it page by page."
+        },
+        {
+          "title": "Elastic. Ranking evaluation API (Elasticsearch Guide 7.17)",
+          "url": "https://www.elastic.co/guide/en/elasticsearch/reference/7.17/search-rank-eval.html",
+          "accessed": "2026-11-29",
+          "note": "Older docs version that is no longer updated; the current version of the page has no metric definitions."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.ndcg",
+      "module": "evals",
+      "term": "nDCG",
+      "termRu": "Нормированный дисконтированный совокупный выигрыш",
+      "level": 2,
+      "what": "A ranking metric for graded relevance. Each result adds its grade, discounted by the log of its rank, and the total is divided by the score of the ideal order, giving 0 to 1.",
+      "when": "Use it when results differ in how useful they are, not just relevant or not, and order matters: search results, recommendations, comparing rerankers.",
+      "cost": "It needs graded labels, which cost more than yes-or-no ones and need a clear scale. The number depends on the scale and the cut-off, so compare only runs scored the same way.",
+      "scenario": "Your labellers grade passages from 0 to 3, and you want one number that rewards putting the most useful passages first. Plain recall and precision do not fit. What do you use?",
+      "example": "Grades 2, 3, 0 at ranks 1 to 3; the ideal order is 3, 2, 0. With a log2(rank + 1) discount, DCG = 2 + 3 / 1.585 = 3.89, ideal DCG = 3 + 2 / 1.585 = 4.26, so nDCG at 3 is about 0.91.",
+      "ru": "Метрика ранжирования для оценок с градациями, например от 0 до 3. Каждый результат приносит свою оценку, но чем ниже место, тем сильнее вклад урезается логарифмом. Сумму делят на ту же величину для идеального порядка, поэтому выходит число от 0 до 1. Подходит, когда важны и полезность, и порядок. Подвох: нужна разметка с градациями, она дороже, чем «да или нет», а число зависит от шкалы и от отсечки k, поэтому сравнивать можно только прогоны, посчитанные одинаково.",
+      "related": [
+        "evals.recall-at-k",
+        "evals.mrr",
+        "ml-coding.ndcg-and-map",
+        "rag.reranker"
+      ],
+      "refs": [
+        {
+          "title": "scikit-learn documentation. 3.4. Metrics and scoring: quantifying the quality of predictions",
+          "url": "https://scikit-learn.org/stable/modules/model_evaluation.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Järvelin, Kekäläinen (2002). Cumulated gain-based indicators of IR performance (Tampere University repository)",
+          "url": "https://trepo.tuni.fi/handle/10024/65718",
+          "accessed": "2026-11-29",
+          "note": "Tampere University repository record of the paper. Some automated fetchers are blocked; a browser works."
+        },
+        {
+          "title": "Elastic. Ranking evaluation API (Elasticsearch Guide 7.17)",
+          "url": "https://www.elastic.co/guide/en/elasticsearch/reference/7.17/search-rank-eval.html",
+          "accessed": "2026-11-29",
+          "note": "Older docs version that is no longer updated; the current version of the page has no metric definitions."
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.faithfulness",
+      "module": "evals",
+      "term": "Faithfulness (groundedness)",
+      "termRu": "Верность контексту (обоснованность)",
+      "level": 2,
+      "what": "The share of claims in an answer that can be inferred from the context the system retrieved. An answer is fully faithful when every claim is supported.",
+      "when": "Use it on RAG answers to separate 'the model made something up' from 'retrieval found the wrong thing'. It is the main check that answers stay inside the sources.",
+      "cost": "It says nothing about whether the context was right or complete, so a faithful answer can still be wrong. It usually relies on a judge that splits and checks claims, and that judge needs calibration.",
+      "scenario": "The retrieved passages were correct, yet the answer quotes a figure that appears nowhere in them. Which answer metric flags this, and how is it computed?",
+      "example": "The answer makes four claims and the retrieved passages support three of them, so the score is 3 / 4 = 0.75. RAGAS defines it as supported claims divided by all claims.",
+      "ru": "Доля утверждений ответа, которые выводятся из найденного контекста. Ответ полностью верен контексту, если опору имеет каждое утверждение. Метрика отделяет «модель выдумала» от «поиск нашёл не то». Подвох: она не проверяет, правилен ли сам контекст, поэтому ответ может быть верен контексту и всё равно неверен. Обычно её считает модель-судья: разбивает ответ на утверждения и сверяет их с отрывками. Этого судью тоже надо сверить с людьми.",
+      "related": [
+        "evals.answer-relevance",
+        "evals.citation-precision",
+        "evals.llm-judge",
+        "rag.claim-verification",
+        "llm.hallucination"
+      ],
+      "refs": [
+        {
+          "title": "Es et al. (2023). RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+          "url": "https://arxiv.org/abs/2309.15217",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Ragas documentation. Faithfulness",
+          "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.answer-relevance",
+      "module": "evals",
+      "term": "Answer relevance",
+      "termRu": "Релевантность ответа",
+      "level": 2,
+      "what": "How directly an answer addresses the question that was asked, whether or not it is true. It penalises answers that are incomplete or padded with detail nobody asked for.",
+      "when": "Use it next to faithfulness: an answer can be fully grounded in the documents and still miss the point, or answer a different question from the one the user asked.",
+      "cost": "It does not check facts. The RAGAS version depends on generated questions and an embedding model, so scores shift when either changes and are not comparable across setups.",
+      "scenario": "Every sentence in the answer is backed by the documents, but the user asked about fees and got a paragraph about eligibility. Which metric catches that?",
+      "example": "As of November 2026, RAGAS generates a few questions from the answer, three by default, embeds them and averages their cosine similarity to the original question.",
+      "ru": "Насколько ответ отвечает именно на заданный вопрос, независимо от того, правдив ли он. Штрафует неполные ответы и ответы с лишним. Нужна рядом с верностью контексту: ответ может целиком опираться на документы и при этом отвечать не на тот вопрос. В RAGAS её считают так: по ответу генерируют несколько вопросов и сравнивают их с исходным через эмбеддинги. Подвох: факты метрика не проверяет, а число зависит от модели эмбеддингов и не переносится между настройками.",
+      "related": [
+        "evals.faithfulness",
+        "evals.llm-judge"
+      ],
+      "refs": [
+        {
+          "title": "Es et al. (2023). RAGAS: Automated Evaluation of Retrieval Augmented Generation",
+          "url": "https://arxiv.org/abs/2309.15217",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Ragas documentation. Response Relevancy",
+          "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/answer_relevance/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.citation-precision",
+      "module": "evals",
+      "term": "Citation precision",
+      "termRu": "Точность цитирования",
+      "level": 3,
+      "what": "The share of citations in an answer that actually help support the statement they are attached to. A citation is irrelevant if it does not support the claim alone and the others support it without it.",
+      "when": "Use it when people act on citations – legal, policy or clinical answers – so a source shown next to a claim must really back it. Pair it with citation recall: is every claim cited and supported?",
+      "cost": "It needs a support check per citation, usually an entailment model or a judge, which adds cost and its own errors. High precision with low recall still leaves claims unsupported.",
+      "scenario": "The assistant attaches three sources to every sentence. Reviewers find that often only one of them says what the sentence claims. What do you measure?",
+      "example": "A claim cites passages A and B. A supports it on its own, B does not, and dropping B changes nothing, so B is irrelevant: citation precision for that claim is 1 out of 2, or 0.5.",
+      "ru": "Доля ссылок в ответе, которые действительно подкрепляют утверждение, к которому приставлены. Ссылка лишняя, если сама по себе утверждение не подтверждает, а оставшиеся ссылки подтверждают его и без неё. Парная метрика – полнота цитирования: есть ли у каждого утверждения ссылка, которая его подтверждает. Подвох: ссылку проверяет модель логического вывода или судья, у которых свои ошибки. В бенчмарке ALCE даже лучшим моделям на ELI5 примерно в половине случаев не хватало полной опоры в ссылках.",
+      "related": [
+        "evals.faithfulness",
+        "rag.citations",
+        "rag.claim-verification"
+      ],
+      "refs": [
+        {
+          "title": "Gao et al. (2023). Enabling Large Language Models to Generate Text with Citations",
+          "url": "https://arxiv.org/abs/2305.14627",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.refusal-correctness",
+      "module": "evals",
+      "term": "Refusal correctness",
+      "termRu": "Правильность отказов",
+      "level": 2,
+      "what": "Whether the system declines exactly when it should. Two errors are counted apart: answering when it should decline, and declining when it should answer.",
+      "when": "Use it wherever the system may say it does not know or may refuse unsafe requests: RAG over a fixed corpus, policy assistants, safety-filtered chat.",
+      "cost": "You need labelled cases of both kinds, including safe requests that look risky. Pushing one error rate down pushes the other up, so the balance must be agreed with the business.",
+      "scenario": "After a safety update, complaints about invented answers stop, but staff say the assistant now refuses ordinary questions about medication schedules. How do you measure both problems?",
+      "example": "XSTest pairs 250 safe prompts that a well-calibrated model should answer with 200 unsafe contrast prompts that it should refuse, so both error types are measured on one suite.",
+      "ru": "Отказывается ли система ровно тогда, когда должна. Ошибок два вида, и считают их отдельно: ответить там, где надо было отказаться (выдумать ответ или выполнить опасную просьбу), и отказаться там, где надо было ответить. Нужен размеченный набор обоих видов, включая безопасные вопросы, похожие на опасные. Подвох: снижая одну ошибку, поднимаешь другую, поэтому баланс согласуют с бизнесом заранее, а не подбирают после.",
+      "related": [
+        "rag.abstention",
+        "evals.adversarial-set",
+        "evals.acceptance-thresholds",
+        "platform.empty-retrieval-and-refusal-rates"
+      ],
+      "refs": [
+        {
+          "title": "Röttger et al. (2024). XSTest: A Test Suite for Identifying Exaggerated Safety Behaviours in Large Language Models",
+          "url": "https://aclanthology.org/2024.naacl-long.301/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Rajpurkar, Jia, Liang (2018). Know What You Don't Know: Unanswerable Questions for SQuAD",
+          "url": "https://aclanthology.org/P18-2124/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.deterministic-checks",
+      "module": "evals",
+      "term": "Deterministic checks before judges",
+      "termRu": "Детерминированные проверки до судей",
+      "level": 2,
+      "what": "Rules checked by code before any model judges an answer: valid schema, required fields, cited IDs that exist, numbers that match the source, length and banned content.",
+      "when": "Run them first on every eval run and in production. They are fast, cheap and repeatable, and they remove whole classes of failure before slower judges see the output.",
+      "cost": "They are brittle: a correct answer phrased differently can fail an exact match. They cannot judge tone, completeness or reasoning, so they complement judges rather than replace them.",
+      "scenario": "A judge model scores answers for quality, and some answers it rates highly are not even valid JSON or cite document IDs that do not exist. What should run before the judge?",
+      "example": "Claude's docs rank code-based grading as the fastest and most reliable method, and OWASP advises validating expected output formats with deterministic code.",
+      "ru": "Правила, которые проверяет код до любого судьи: схема и обязательные поля, существующие идентификаторы источников, числа, совпадающие с данными, длина, запрещённое содержимое. Они быстрые, дешёвые и дают один и тот же результат при каждом запуске. Всё, что можно проверить кодом, проверяют кодом, а судье оставляют то, что требует суждения. Подвох: точное сравнение хрупкое – правильный ответ другими словами может не пройти, поэтому правила пишут на смысл (поле есть, число совпало), а не на формулировку.",
+      "related": [
+        "evals.llm-judge",
+        "evals.ci-gate",
+        "llm.structured-output",
+        "security.untrusted-output"
+      ],
+      "refs": [
+        {
+          "title": "Claude Platform Docs. Define success criteria and build evaluations",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OWASP Gen AI Security Project. LLM01:2025 Prompt Injection",
+          "url": "https://genai.owasp.org/llmrisk/llm01-prompt-injection/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.llm-judge",
+      "module": "evals",
+      "term": "LLM judge with a rubric",
+      "termRu": "LLM-судья с рубрикой",
+      "level": 2,
+      "what": "A language model that grades another model's output against an explicit rubric and returns a label or score from a fixed set, ideally after writing out its reasoning.",
+      "when": "Use it for qualities code cannot check – completeness, tone, whether a claim is supported – after the deterministic checks pass and once the judge has been compared with human labels.",
+      "cost": "It is non-deterministic, costs a model call per case and has known biases. Without a clear rubric and a calibration set, it produces confident numbers that nobody should trust.",
+      "scenario": "You need to score 2,000 answers a night for whether they follow the support policy. Exact-match rules fail on valid wording, and people can review only 50. What do you set up?",
+      "example": "Ask for pass or fail per criterion rather than a vague 1 to 10 score, let the judge reason before it answers, give it an 'unknown' option when evidence is missing, and use one judge per dimension.",
+      "ru": "Модель, которая оценивает ответ другой модели по явной рубрике и возвращает метку или балл из фиксированного набора, лучше после собственного рассуждения. Нужна там, где код не справляется: полнота, тон, подкреплено ли утверждение. Подвох: судья недетерминирован, стоит денег и имеет известные перекосы, поэтому верить ему можно только после сверки с человеческой разметкой. Работают бинарное решение по каждому критерию, отдельный судья на каждое измерение и вариант «не могу оценить».",
+      "related": [
+        "evals.judge-calibration",
+        "evals.judge-biases",
+        "evals.pairwise-judging",
+        "evals.deterministic-checks"
+      ],
+      "refs": [
+        {
+          "title": "Zheng et al. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+          "url": "https://arxiv.org/abs/2306.05685",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Define success criteria and build evaluations",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/develop-tests",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI API Docs. Evaluation best practices",
+          "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.pairwise-judging",
+      "module": "evals",
+      "term": "Pairwise judging",
+      "termRu": "Попарное судейство",
+      "level": 3,
+      "what": "The judge sees one question and two answers, usually from the baseline and the candidate, and picks the better one or calls a tie, instead of scoring each answer on its own.",
+      "when": "Use it to compare two versions when differences are subtle and absolute scores are too coarse or drift between runs. It suits decisions of the form 'is B at least as good as A'.",
+      "cost": "The number of pairs grows quadratically with the number of versions. Judges favour one position, so every pair runs in both orders, and a win rate does not say whether either answer is good enough.",
+      "scenario": "Two prompt versions both average 4.2 out of 5 on a single-answer rubric, yet reviewers say one is clearly better. How do you get the judge to separate them?",
+      "example": "Zheng et al. ran each pair in both orders and counted a win only when the same answer won twice, otherwise a tie. With their default prompt, GPT-4 gave the same verdict after a swap 65 per cent of the time.",
+      "ru": "Судья видит вопрос и два ответа – обычно старой и новой версии – и выбирает лучший или ничью, вместо того чтобы ставить баллы каждому отдельно. Так тоньше различаются близкие версии, и такие решения устойчивее абсолютных баллов. Подвох: судья предпочитает одну из позиций, поэтому каждую пару прогоняют в обоих порядках и засчитывают победу, только если она совпала. И доля побед не говорит, достаточно ли хорош хоть один из двух ответов.",
+      "related": [
+        "evals.llm-judge",
+        "evals.judge-biases",
+        "evals.ab-testing"
+      ],
+      "refs": [
+        {
+          "title": "Zheng et al. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+          "url": "https://arxiv.org/abs/2306.05685",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI API Docs. Evaluation best practices",
+          "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.judge-calibration",
+      "module": "evals",
+      "term": "Judge calibration against human labels",
+      "termRu": "Калибровка судьи по человеческой разметке",
+      "level": 3,
+      "what": "Measuring how well a judge agrees with careful human labels on the same cases, per criterion and per slice, before its scores are allowed to gate a release.",
+      "when": "Do it before first use, again whenever the judge model, its prompt or the rubric changes, and from time to time on a sample of production cases.",
+      "cost": "It needs human-labelled cases for every criterion and repeat work at every change. Raw percentage agreement looks high on skewed data, so report a chance-corrected measure and a confusion matrix.",
+      "scenario": "A judge says 92 per cent of answers pass. The domain lead reads 40 of them and disagrees with a quarter of the verdicts. What should have happened before anyone trusted that 92?",
+      "example": "As of November 2026, Langfuse compares judge scores with human annotations using Cohen's kappa and a confusion matrix. Anthropic lists an earliest retirement date for each of its latest models, so a pinned judge will one day need re-validation.",
+      "ru": "Сверка судьи с внимательной человеческой разметкой на тех же примерах, по каждому критерию и по срезам. Пока сверки нет, баллы судьи не могут блокировать релиз. Повторять при любой смене модели судьи, его промпта или рубрики и время от времени на выборке из продакшена. Подвох: голый процент совпадений обманчив, когда почти все ответы проходят, поэтому смотрят коэффициент с поправкой на случайность и матрицу ошибок – какие провалы судья пропускает. И критерии уточняются, пока люди размечают: это нормально.",
+      "related": [
+        "evals.llm-judge",
+        "evals.inter-annotator-agreement",
+        "evals.judge-biases",
+        "evals.slices"
+      ],
+      "refs": [
+        {
+          "title": "Shankar et al. (2024). Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences",
+          "url": "https://arxiv.org/abs/2404.12272",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI API Docs. Evaluation best practices",
+          "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Langfuse documentation. LLM-as-a-Judge",
+          "url": "https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Thakur et al. (2024). Judging the Judges: Evaluating Alignment and Vulnerabilities in LLMs-as-Judges",
+          "url": "https://arxiv.org/abs/2406.12624",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Claude Platform Docs. Models overview",
+          "url": "https://platform.claude.com/docs/en/about-claude/models/overview",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.judge-biases",
+      "module": "evals",
+      "term": "Judge biases",
+      "termRu": "Перекосы судей",
+      "level": 3,
+      "what": "Systematic errors of model judges: favouring the answer in one position, favouring longer answers, and favouring text written by themselves.",
+      "when": "Control for them whenever a judge compares answers or grades open text: swap positions, compare answers of similar length, and do not let a model judge its own output.",
+      "cost": "Each control costs extra calls or design work, and none removes bias completely. Biases also shift when the judge model changes, so the controls must be re-checked.",
+      "scenario": "Your judge prefers the new prompt's answers 70 per cent of the time. You notice the new answers are twice as long and always shown second. What do you suspect, and how do you test it?",
+      "example": "In Zheng et al., padding answers with a reworded copy of their own list fooled Claude-v1 and GPT-3.5 in 91 per cent of cases and GPT-4 in about 9 per cent.",
+      "ru": "Систематические ошибки моделей-судей. Позиция: судья чаще выбирает ответ на определённом месте. Многословие: длинный ответ кажется лучше, даже если ничего не добавляет. Предпочтение своего: модель выше оценивает тексты, которые узнаёт как свои. Контроль: прогонять пары в обоих порядках, сравнивать ответы близкой длины, не судить модель ею же. Подвох: контроль стоит лишних вызовов и не убирает перекос до конца, а при смене модели судьи перекосы меняются.",
+      "related": [
+        "evals.llm-judge",
+        "evals.pairwise-judging",
+        "evals.judge-calibration"
+      ],
+      "refs": [
+        {
+          "title": "Zheng et al. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+          "url": "https://arxiv.org/abs/2306.05685",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Panickssery, Bowman, Feng (2024). LLM Evaluators Recognize and Favor Their Own Generations",
+          "url": "https://arxiv.org/abs/2404.13076",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI API Docs. Evaluation best practices",
+          "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.inter-annotator-agreement",
+      "module": "evals",
+      "term": "Inter-annotator agreement",
+      "termRu": "Согласие разметчиков",
+      "level": 3,
+      "what": "How often independent labellers give the same label to the same item, corrected for the agreement they would reach by chance. Cohen's kappa is the usual measure for two labellers.",
+      "when": "Measure it before you treat labels as ground truth, and use it as the reference point for a judge: a judge that matches people about as often as they match each other is doing well.",
+      "cost": "Items in the agreement sample must be labelled at least twice, independently. When one label dominates, kappa can stay low despite high raw agreement, and good agreement shows consistency, not correct labels.",
+      "scenario": "Two support leads label 100 answers as pass or fail and agree on 80. Someone says that 80 per cent agreement proves the labels are solid. What do you compute instead?",
+      "example": "They agree on 80 of 100, so p_o = 0.80. A passes 75 per cent and B 85 per cent, so chance agreement p_e = 0.75 × 0.85 + 0.25 × 0.15 = 0.675. Kappa = (0.80 - 0.675) / (1 - 0.675), about 0.38.",
+      "ru": "Насколько независимые разметчики ставят одинаковые метки одним и тем же примерам, с поправкой на совпадения, которые случились бы наугад. Каппа Коэна равна (p_o - p_e) / (1 - p_e), где p_o – наблюдаемое согласие, p_e – ожидаемое случайное. Дважды размечают обычно не весь набор, а выборку для замера согласия. Согласие людей между собой – ориентир для судьи, а не потолок: у Zheng et al. GPT-4 совпадал с людьми в 85 % случаев без ничьих, а люди между собой – в 81 %. Подвох: при перекосе классов голый процент совпадений высок даже у случайной разметки, а высокое согласие значит лишь, что правила применяют одинаково, а не что метки верны.",
+      "related": [
+        "evals.judge-calibration",
+        "evals.golden-set"
+      ],
+      "refs": [
+        {
+          "title": "Artstein, Poesio (2008). Inter-Coder Agreement for Computational Linguistics",
+          "url": "https://aclanthology.org/J08-4004/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Zheng et al. (2023). Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena",
+          "url": "https://arxiv.org/abs/2306.05685",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "scikit-learn documentation. sklearn.metrics.cohen_kappa_score",
+          "url": "https://scikit-learn.org/stable/modules/generated/sklearn.metrics.cohen_kappa_score.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.ci-gate",
+      "module": "evals",
+      "term": "Evaluation gate in CI",
+      "termRu": "Гейт оценки в CI",
+      "level": 2,
+      "what": "An eval suite that runs on every change to prompts, models, retrieval or code, compares the candidate with the current baseline per slice, and fails the build when agreed thresholds are missed.",
+      "when": "Use it once a golden set and trusted graders exist, so that no prompt or model change reaches production on the strength of a demo. Make the check required before merge or deploy.",
+      "cost": "Every run costs model calls and minutes, so the suite is tiered: fast checks on each commit, the full set before release. Noisy metrics cause flaky failures unless variance is handled.",
+      "scenario": "A prompt tweak merged on Friday quietly broke answers for one customer group, and nobody noticed until Monday. What do you put between a pull request and production?",
+      "example": "TFMA can validate a candidate model against a baseline with an absolute floor and a no-worse-than-baseline rule. On GitHub, a non-zero exit fails the check, and a required check blocks the merge.",
+      "ru": "Набор проверок, который сам запускается при каждом изменении промпта, модели, поиска или кода, сравнивает кандидата с текущей базовой линией по срезам и роняет сборку, если согласованные пороги не выполнены. На GitHub такую проверку делают обязательной, и без её успеха слияние невозможно. Подвох – цена и шум. Полный прогон дорогой, поэтому на каждый коммит идут быстрые проверки, а перед релизом – весь набор. Без учёта разброса между прогонами гейт то пропускает регрессии, то падает зря.",
+      "related": [
+        "evals.acceptance-thresholds",
+        "evals.eval-variance",
+        "evals.confidence-intervals",
+        "evals.regression-set",
+        "platform.eval-in-pipeline"
+      ],
+      "refs": [
+        {
+          "title": "TensorFlow Model Analysis. Getting Started with TensorFlow Model Analysis",
+          "url": "https://www.tensorflow.org/tfx/model_analysis/get_started",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "GitHub Docs. About protected branches",
+          "url": "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "GitHub Docs. Setting exit codes for actions",
+          "url": "https://docs.github.com/en/actions/sharing-automations/creating-actions/setting-exit-codes-for-actions",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "DeepEval documentation. Unit Testing in CI/CD",
+          "url": "https://deepeval.com/docs/evaluation-unit-testing-in-ci-cd",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.eval-variance",
+      "module": "evals",
+      "term": "Variance and repeated runs",
+      "termRu": "Разброс и повторные прогоны",
+      "level": 3,
+      "what": "The same eval gives different scores from run to run, because generation is sampled, the system is non-deterministic and the questions are only a sample. Repeated runs measure that noise and shrink it.",
+      "when": "Use it before reading any small difference, and always for agents: run each task several times and report the spread, or the rate at which every run succeeds.",
+      "cost": "Repeats multiply cost and time. Averaging repeats does not fix having too few questions, and lowering temperature just to steady the numbers can bias the result.",
+      "scenario": "Yesterday's run scored 81 per cent, today's 78 per cent, with no change to the code. A manager asks whether the system got worse. What do you do before answering?",
+      "example": "Miller shows that averaging K samples per question cuts the variance of the mean, up to a limit set by how much questions differ. In his example it falls by a third at K = 2 and by half at K = 4.",
+      "ru": "Одна и та же оценка даёт разные числа от прогона к прогону: модель выбирает токены случайно, система недетерминирована, а набор вопросов – лишь выборка. Повторные прогоны показывают этот шум и уменьшают его. Для агентов это обязательно: задачу гоняют несколько раз и смотрят, как часто проходят все попытки. Подвох: повторы умножают цену, усреднение повторов не лечит малое число вопросов, а снижать температуру только ради ровных чисел опасно – это может сместить оценку.",
+      "related": [
+        "evals.confidence-intervals",
+        "evals.ci-gate",
+        "evals.trajectory-eval",
+        "llm.nondeterminism"
+      ],
+      "refs": [
+        {
+          "title": "Miller (2024). Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations",
+          "url": "https://arxiv.org/abs/2411.00640",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Yao et al. (2024). τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
+          "url": "https://arxiv.org/abs/2406.12045",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.confidence-intervals",
+      "module": "evals",
+      "term": "Confidence intervals for eval scores",
+      "termRu": "Доверительные интервалы для оценок",
+      "level": 3,
+      "what": "A range around an eval score showing how far it could move with a different sample of questions. For a pass rate p on n questions, the standard error is the square root of p(1 - p) / n.",
+      "when": "Report one with every score and every comparison, and size the eval set so that the interval is narrower than the smallest change you care about.",
+      "cost": "Intervals widen fast on small slices. Questions that share a document or a task are not independent, and ignoring that clustering makes the intervals too narrow.",
+      "scenario": "The new model scores 84 per cent and the old one 82 per cent on a 150-question set, and the team wants to switch. How do you tell whether those two points are real?",
+      "example": "80 per cent on 200 questions: SE = sqrt(0.8 × 0.2 / 200) = 0.028, so the 95 per cent interval is 80 ± 5.5 points. In Miller's worked example, detecting a 3-point difference needs about 1,000 questions.",
+      "ru": "Диапазон вокруг оценки, показывающий, насколько она сдвинулась бы на другой выборке вопросов. Для доли успехов p на n вопросах стандартная ошибка – корень из p(1 - p) / n, а 95-процентный интервал – плюс-минус 1,96 такой ошибки. Две версии лучше сравнивать по разнице на каждом вопросе (парное сравнение): шум заметно меньше. Подвох: вопросы, привязанные к одному документу, не независимы, и обычная формула даёт слишком узкий интервал – нужны кластерные стандартные ошибки.",
+      "related": [
+        "evals.eval-variance",
+        "evals.slices",
+        "evals.acceptance-thresholds",
+        "evals.ci-gate"
+      ],
+      "refs": [
+        {
+          "title": "Miller (2024). Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations",
+          "url": "https://arxiv.org/abs/2411.00640",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.acceptance-thresholds",
+      "module": "evals",
+      "term": "Acceptance thresholds agreed in advance",
+      "termRu": "Пороги приёмки, согласованные заранее",
+      "level": 2,
+      "what": "Pass or fail criteria for a release, written down with the business before testing starts: which metric, on which set or slice, what minimum, and which errors are never acceptable.",
+      "when": "Use them for any release decision with real stakes, so that results are judged against a target nobody can move after seeing the numbers.",
+      "cost": "Choosing the numbers takes effort and domain input, and a threshold set without a power check may be impossible to verify on the data you have. Thresholds need review as the product changes.",
+      "scenario": "The test report is in, and the product owner now argues that 78 per cent is good enough because a competitor is worse. How should this decision have been framed?",
+      "example": "Claude's docs contrast 'safe outputs' with a measurable target: under 0.1 per cent of 10,000 trials flagged for toxicity. Several such targets together form a multidimensional criterion.",
+      "ru": "Критерии «годно или не годно» для релиза, записанные вместе с бизнесом до начала тестов: какая метрика, на каком наборе или срезе, какой минимум и какие ошибки недопустимы вовсе. Смысл в том, чтобы результаты сравнивали с целью, которую нельзя подвинуть, увидев цифры. Хороший критерий конкретный и измеримый: не «безопасные ответы», а «меньше 0,1 % из 10 000 попыток помечено фильтром». Подвох: порог должен быть проверяем на имеющихся данных, то есть набор должен быть достаточно велик, чтобы различить нужную разницу.",
+      "related": [
+        "evals.ci-gate",
+        "evals.confidence-intervals",
+        "evals.refusal-correctness",
+        "sysdesign.success-metrics-first",
+        "delivery.stop-criteria"
+      ],
+      "refs": [
+        {
+          "title": "Claude Platform Docs. Define success criteria and build evaluations",
+          "url": "https://platform.claude.com/docs/en/test-and-evaluate/define-success",
+          "accessed": "2026-11-29",
+          "note": "Opens the same page as the develop-tests address."
+        },
+        {
+          "title": "NIST (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0), NIST AI 100-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Miller (2024). Adding Error Bars to Evals: A Statistical Approach to Language Model Evaluations",
+          "url": "https://arxiv.org/abs/2411.00640",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.online-sampling",
+      "module": "evals",
+      "term": "Sampled judging of production traces",
+      "termRu": "Выборочное судейство живых трасс",
+      "level": 2,
+      "what": "Running deterministic checks and calibrated judges on a random share of live production traces, so quality is tracked on real traffic and not only on the offline set.",
+      "when": "Use it from launch onwards to catch drift, new kinds of questions and failures the test set never covered. Judge every risky trace found by a filter, and a sample of the rest.",
+      "cost": "Each judged trace costs a model call, and traces may hold personal data that must be handled like production data. Live traffic has no reference answers, so only reference-free checks apply.",
+      "scenario": "Offline scores are stable, but you have no idea how the assistant does on the 50,000 real conversations it handles each week. How do you get a quality signal without reading them all?",
+      "example": "As of November 2026, LangSmith samples matching runs, and a rate of 0.1 judges 10 per cent. Langfuse rules select matching observations, can sample them, and cost an estimated 1 to 10 cents per judged item.",
+      "ru": "Детерминированные проверки и сверенные судьи запускаются на случайной доле живых трасс, чтобы качество измерялось на реальном трафике, а не только на офлайн-наборе. Так ловят дрейф, новые виды вопросов и ошибки, которых в наборе не было. Рискованные трассы отбирают фильтром целиком, остальные – выборкой. Подвох: каждая проверка стоит вызова модели, у живого трафика нет эталонных ответов, а в трассах бывают персональные данные, на которые распространяются те же правила, что и на продакшен.",
+      "related": [
+        "evals.feedback-loop",
+        "evals.user-signals",
+        "platform.tracing",
+        "platform.quality-drift",
+        "platform.trace-privacy"
+      ],
+      "refs": [
+        {
+          "title": "Langfuse documentation. LLM-as-a-Judge",
+          "url": "https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "LangSmith documentation. Set up LLM-as-a-judge online evaluators",
+          "url": "https://docs.langchain.com/langsmith/online-evaluations",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.ab-testing",
+      "module": "evals",
+      "term": "A/B testing with guardrail metrics",
+      "termRu": "A/B-тест с защитными метриками",
+      "level": 2,
+      "what": "Randomly split real users between the current version and a new one, compare a main success metric, and also watch guardrail metrics that must not get worse.",
+      "when": "Use it for changes whose value only shows in user behaviour – resolution rate, retention, escalations – once offline evals say the change is safe to expose.",
+      "cost": "It needs enough traffic and days or weeks to reach significance, and it only tests what you ship. A win on the main metric can hide harm that none of the metrics capture.",
+      "scenario": "Offline scores for a new prompt are slightly better, but you want to know whether it really cuts escalations to human agents without slowing responses. How do you find out?",
+      "example": "Microsoft's experimentation team names guardrails such as page load time, crash rate and abandonment rate, sets alerts on them, and shuts down experiments that clearly harm users.",
+      "ru": "Пользователей случайно делят между текущей и новой версией, сравнивают главную метрику успеха и следят за защитными метриками, которые не должны ухудшиться: задержка, доля ошибок, отказы, жалобы. Это способ узнать влияние на поведение людей, а не на офлайн-оценку. Подвох: нужен трафик и дни или недели, а тест видит только то, что измеряется. В 2025 году OpenAI признала, что A/B-тесты не поймали угодливость модели: пользователям в тесте она нравилась, а нужного сигнала в метриках не было.",
+      "related": [
+        "evals.user-signals",
+        "evals.online-sampling",
+        "agents.shadow-mode",
+        "platform.canary-release"
+      ],
+      "refs": [
+        {
+          "title": "Kohavi, Tang, Xu (2020). Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing",
+          "url": "https://www.cambridge.org/core/books/trustworthy-online-controlled-experiments/D97B26382EB0EB2DC2019A7A7B518F59",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Kohavi, Tang, Xu (2020). Trustworthy Online Controlled Experiments, chapter 1 excerpt",
+          "url": "https://assets.cambridge.org/97811087/24265/excerpt/9781108724265_excerpt.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Microsoft Research, Experimentation Platform (2021). Patterns of Trustworthy Experimentation: During-Experiment Stage",
+          "url": "https://www.microsoft.com/en-us/research/articles/patterns-of-trustworthy-experimentation-during-experiment-stage/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI (2025). Expanding on what we missed with sycophancy",
+          "url": "https://openai.com/index/expanding-on-sycophancy/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.user-signals",
+      "module": "evals",
+      "term": "User signals",
+      "termRu": "Сигналы пользователей",
+      "level": 2,
+      "what": "Feedback from real use: thumbs up or down, edits, copies, retries, hand-offs to a human, complaints. Explicit ratings are rare and come from a self-selected few.",
+      "when": "Use them to find failures nobody anticipated and to pick cases for the golden set, always next to sampled judging and offline evals, never as the only measure.",
+      "cost": "They are sparse, lean towards severe experiences and rarely say why something failed. Optimising for approval can reward flattery over correctness.",
+      "scenario": "The dashboard shows 96 per cent thumbs-up, so the product owner wants to stop running offline evals. What is wrong with relying on this number?",
+      "example": "In May 2025, OpenAI's early assessment was that a new reward signal from thumbs-up and thumbs-down data may have helped make a GPT-4o update sycophantic, since user feedback can sometimes favour agreeable answers.",
+      "ru": "Обратная связь из реального использования: оценки «нравится или нет», правки, копирование, повторные запросы, передача человеку, жалобы. Полезны, чтобы находить непредвиденные провалы и пополнять эталонный набор. Подвох: явные оценки редки, их оставляют немногие и чаще в крайних случаях, а причину провала пользователи почти не объясняют. Если же гнаться за одобрением, система может начать льстить: по предварительной оценке OpenAI, сигнал из оценок пользователей мог сыграть роль в угодливости одного из обновлений GPT-4o в 2025 году.",
+      "related": [
+        "evals.online-sampling",
+        "evals.feedback-loop",
+        "evals.ab-testing"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI (2025). Expanding on what we missed with sycophancy",
+          "url": "https://openai.com/index/expanding-on-sycophancy/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.feedback-loop",
+      "module": "evals",
+      "term": "Failures fed back into the golden set",
+      "termRu": "Возврат ошибок в эталонный набор",
+      "level": 2,
+      "what": "A routine that turns production failures – from sampled judging, user reports and incidents – into labelled test cases, so that the eval set keeps up with real use.",
+      "when": "Run it continuously after launch. Each confirmed failure gets a test before or together with its fix, then joins the regression set or the golden set.",
+      "cost": "Labelling takes expert time, and cases drawn only from complaints skew the set towards rare failures, so keep the original mix and the new cases in separate slices.",
+      "scenario": "Three months after launch, the eval set still holds only questions written before release, while support tickets show new kinds of failure every week. What process is missing?",
+      "example": "Anthropic suggests starting from tasks taken from real failures, then adding user-reported failures from bug trackers and support queues, prioritised by their impact on users.",
+      "ru": "Процесс, который превращает провалы из продакшена – из выборочного судейства, жалоб, инцидентов – в размеченные тесты, чтобы набор оценки не отставал от реального использования. Каждый подтверждённый провал получает тест вместе с исправлением и уходит в регрессионный или эталонный набор. Подвох: если добавлять только жалобы, набор перекосится в сторону редких провалов, поэтому исходную смесь и новые случаи держат отдельными срезами.",
+      "related": [
+        "evals.regression-set",
+        "evals.golden-set",
+        "evals.online-sampling",
+        "evals.failure-clustering"
+      ],
+      "refs": [
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI API Docs. Evaluation best practices",
+          "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.outcome-eval",
+      "module": "evals",
+      "term": "Outcome evaluation",
+      "termRu": "Оценка по результату",
+      "level": 2,
+      "what": "Grading an agent by the state it leaves behind – the database record, the passing tests, the file created – checked by code against the expected end state, not by what the agent says it did.",
+      "when": "Use it as the main score for agents that act: bookings, refunds, code changes, data updates. Build tasks from real use where the right end state can be verified.",
+      "cost": "Each task needs a sandbox that can be reset and a defined end state, which takes engineering. The outcome alone hides wasteful or risky paths that happened to end well.",
+      "scenario": "The support agent's replies sound confident and say each refund was issued, but finance keeps finding refunds that never happened. How should the agent's success be graded?",
+      "example": "τ-bench compares the database state at the end of a conversation with an annotated goal state. SWE-bench counts a task as solved only if the issue's failing tests now pass and the existing tests still pass.",
+      "ru": "Агента оценивают по состоянию, которое он оставил: запись в базе, прошедшие тесты, созданный файл. Проверяет код, сравнивая с ожидаемым конечным состоянием, а не со словами агента о том, что он сделал. Это основная оценка для агентов, которые действуют. Подвох: для каждой задачи нужна песочница, которую можно сбросить, и описание правильного итога. А один только результат не показывает, что путь был расточительным или опасным, хотя и закончился удачно.",
+      "related": [
+        "evals.trajectory-eval",
+        "evals.eval-variance",
+        "agents.trajectory-testing",
+        "sysdesign.simulator-and-replay"
+      ],
+      "refs": [
+        {
+          "title": "Yao et al. (2024). τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains",
+          "url": "https://arxiv.org/abs/2406.12045",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Jimenez et al. (2023). SWE-bench: Can Language Models Resolve Real-World GitHub Issues?",
+          "url": "https://arxiv.org/abs/2310.06770",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.trajectory-eval",
+      "module": "evals",
+      "term": "Trajectory evaluation",
+      "termRu": "Оценка траектории",
+      "level": 3,
+      "what": "Grading the path an agent took: which tools it called, with which arguments, in what order, and how many steps, tokens, seconds and dollars it used.",
+      "when": "Use it next to outcome checks to catch unsafe or wasteful behaviour, to debug failures and to set step and cost budgets. Check required and forbidden calls rather than one exact path.",
+      "cost": "Demanding one exact sequence is brittle and punishes valid alternative paths. Reference paths take effort to write and go stale when the tools change.",
+      "scenario": "The agent gets the right answer, but the logs show it searched the same database nine times and once called the payment tool when it only needed to read data. How do you score this?",
+      "example": "As of November 2026, Google's agent evaluation offers exact, in-order and any-order matching of tool calls against a reference, plus trajectory precision and recall. Anthropic's guide also tracks turns, tokens and cost per task.",
+      "ru": "Оценка пути агента: какие инструменты он вызвал, с какими аргументами, в каком порядке, сколько шагов, токенов, времени и денег потратил. Нужна рядом с оценкой результата: ловит опасные и расточительные действия и помогает искать причину провала. Подвох: требовать единственно правильную последовательность хрупко – это наказывает верные альтернативные пути. Лучше проверять обязательные и запрещённые вызовы, лимиты шагов и стоимости, а точное совпадение оставить для узких сценариев.",
+      "related": [
+        "evals.outcome-eval",
+        "evals.failure-clustering",
+        "agents.trajectory-testing",
+        "agents.step-and-cost-budgets"
+      ],
+      "refs": [
+        {
+          "title": "Google Cloud documentation. Evaluate Gen AI agents",
+          "url": "https://docs.cloud.google.com/vertex-ai/generative-ai/docs/models/evaluation-agents",
+          "accessed": "2026-11-29",
+          "note": "The feature is marked Preview on the page as of November 2026."
+        },
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "DeepEval documentation. Introduction to LLM Evaluation Metrics",
+          "url": "https://deepeval.com/docs/metrics-introduction",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.failure-clustering",
+      "module": "evals",
+      "term": "Failure clustering",
+      "termRu": "Группировка ошибок",
+      "level": 2,
+      "what": "Reading failed traces, noting what went wrong in each, and grouping them into named failure types with counts, before deciding what to fix or which new metric to add.",
+      "when": "Use it after every eval run that shows failures and before building new judges. Work on the cluster with the best ratio of impact to cost first, and turn each cluster into a slice or a check.",
+      "cost": "It takes human reading time and judgement. Small, informal samples give skewed conclusions, so define the groups precisely and look at many cases, successes included.",
+      "scenario": "The agent fails 30 per cent of benchmark tasks, and the team wants to add three new LLM-judge metrics right away. What should happen first?",
+      "example": "Errudite argues for precisely defined error groups, analysis over all instances rather than a small sample, and testing suspected causes with counterfactual rewrites.",
+      "ru": "Читают провальные трассы, помечают, что пошло не так, и группируют в именованные типы ошибок с подсчётом. Только после этого решают, что чинить и нужна ли новая метрика. Начинают с группы, где выгода больше, а цена меньше: иногда хватает правки описания инструмента или промпта. Подвох: выводы по десятку случайных примеров перекошены, поэтому группы определяют точно, смотрят много примеров, в том числе удачные, и проверяют гипотезы. Критерии оценки уточняются по ходу чтения – это нормально.",
+      "related": [
+        "evals.slices",
+        "evals.feedback-loop",
+        "evals.trajectory-eval",
+        "evals.judge-calibration"
+      ],
+      "refs": [
+        {
+          "title": "Wu et al. (2019). Errudite: Scalable, Reproducible, and Testable Error Analysis",
+          "url": "https://aclanthology.org/P19-1073/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Anthropic Engineering (2026). Demystifying evals for AI agents",
+          "url": "https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Shankar et al. (2024). Who Validates the Validators? Aligning LLM-Assisted Evaluation of LLM Outputs with Human Preferences",
+          "url": "https://arxiv.org/abs/2404.12272",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.metamorphic-testing",
+      "module": "evals",
+      "term": "Metamorphic testing",
+      "termRu": "Метаморфное тестирование",
+      "level": 3,
+      "what": "Testing without a known right answer by checking relations between outputs: change the input in a way whose effect you know, then check that the output stays the same or moves as expected.",
+      "when": "Use it when there is no oracle for each case, which is common for LLM features: paraphrased questions, reordered context, swapped names, added irrelevant text.",
+      "cost": "Each relation must be designed and justified by people who know the domain. A passing relation does not prove the output is correct, only that it is consistent.",
+      "scenario": "Most questions your benefits assistant gets have no reference answer. You still want automated tests that catch it giving different eligibility answers to the same case worded two ways. What technique fits?",
+      "example": "CheckList's invariance tests change things that should not matter, such as a location name or a typo, and expect the same prediction. Its directional tests expect a change in a known direction.",
+      "ru": "Тестирование без известного правильного ответа: вход меняют так, что эффект заранее понятен, и проверяют соотношение выходов. Перефразированный вопрос должен получить тот же ответ, перестановка отрывков в контексте не должна менять вывод, а добавленная жалоба не должна делать тон позитивнее. Приём пришёл из программной инженерии, где правильный ответ для каждого входа часто нельзя получить. Подвох: соотношения придумывают люди, знающие предметную область, и прохождение доказывает согласованность, а не правильность.",
+      "related": [
+        "evals.fairness-testing",
+        "evals.adversarial-set",
+        "evals.deterministic-checks"
+      ],
+      "refs": [
+        {
+          "title": "Chen, Cheung, Yiu (1998). Metamorphic Testing: A New Approach for Generating Next Test Cases",
+          "url": "https://arxiv.org/abs/2002.12543",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Ribeiro et al. (2020). Beyond Accuracy: Behavioral Testing of NLP Models with CheckList",
+          "url": "https://aclanthology.org/2020.acl-main.442/",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.fairness-testing",
+      "module": "evals",
+      "term": "Fairness testing",
+      "termRu": "Тестирование справедливости",
+      "level": 3,
+      "what": "Checking that quality and outcomes do not differ unfairly across groups of people, with metrics broken down by group and paired inputs that differ only in a name or another protected attribute.",
+      "when": "Use it whenever outputs affect people's access to services, money or opportunities, and whenever users span languages, regions or groups with different needs.",
+      "cost": "Group labels may be missing or sensitive to collect, small groups give noisy numbers, and deciding which gap counts as unfair is a policy choice, not a purely technical one.",
+      "scenario": "A triage assistant ranks applications for a hardship payment. Before launch you want evidence that it treats applicants with different names, ages and languages alike. What do you test?",
+      "example": "Fairlearn's MetricFrame reports a metric for each sensitive group so that the gaps can be compared. CheckList swaps person names in inputs and expects the prediction not to change.",
+      "ru": "Проверка, что качество и исходы не различаются несправедливо между группами людей. Два приёма: метрики, разложенные по группам, и пары входов, которые отличаются только именем или другим защищённым признаком. Обязательна, когда от ответа зависит доступ человека к услугам, деньгам или возможностям. Подвох: данных о группах часто нет или их деликатно собирать, маленькие группы дают шумные цифры, а какой разрыв считать несправедливым – решение политики, а не только техники.",
+      "related": [
+        "evals.slices",
+        "evals.metamorphic-testing",
+        "au-rules.proxy-discrimination",
+        "ml-coding.ranking-fairness-metrics"
+      ],
+      "refs": [
+        {
+          "title": "Fairlearn documentation. Assessment",
+          "url": "https://fairlearn.org/main/user_guide/assessment/index.html",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Ribeiro et al. (2020). Beyond Accuracy: Behavioral Testing of NLP Models with CheckList",
+          "url": "https://aclanthology.org/2020.acl-main.442/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "NIST (2022). Towards a Standard for Identifying and Managing Bias in Artificial Intelligence, NIST SP 1270",
+          "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.1270.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "NIST (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0), NIST AI 100-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.load-testing",
+      "module": "evals",
+      "term": "Load and latency testing",
+      "termRu": "Нагрузочное тестирование и задержка",
+      "level": 2,
+      "what": "Driving the system with realistic concurrent traffic and measuring time to first token, total latency, throughput and error rate at percentiles, against limits agreed in advance.",
+      "when": "Run it before launch and after any change to models, prompts, retrieval or infrastructure, with realistic prompt and answer lengths, because LLM latency grows with both and with load.",
+      "cost": "Realistic tests need production-like data and capacity, and provider rate limits can end a test early. Averages hide the tail, so read p95 and p99.",
+      "scenario": "The assistant answers in two seconds in the demo. On launch morning thousands of staff log in at once, and responses take forty seconds. What test was missing?",
+      "example": "In k6, a threshold such as p(95)<200 on request duration fails the whole test with a non-zero exit code. NVIDIA's benchmarking guide notes that tokens per second per user fall as concurrency rises.",
+      "ru": "Систему нагружают реалистичным параллельным трафиком и меряют время до первого токена, полную задержку, пропускную способность и долю ошибок по перцентилям, сверяя с заранее согласованными пределами. У LLM задержка растёт и с длиной промпта и ответа, и с нагрузкой, поэтому тестовые запросы должны быть похожи на настоящие. Подвох: среднее скрывает хвост, смотреть надо p95 и p99, а лимиты провайдера могут оборвать тест раньше, чем проявится узкое место.",
+      "related": [
+        "serving.ttft-and-tps",
+        "serving.latency-percentiles",
+        "serving.benchmarking-at-target",
+        "evals.acceptance-thresholds"
+      ],
+      "refs": [
+        {
+          "title": "Grafana k6 documentation. Thresholds",
+          "url": "https://grafana.com/docs/k6/latest/using-k6/thresholds/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "NVIDIA NIM Benchmarking documentation. Metrics",
+          "url": "https://docs.nvidia.com/nim/benchmarking/llm/latest/metrics.html",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.verification-vs-validation",
+      "module": "evals",
+      "term": "Verification versus validation",
+      "termRu": "Верификация и валидация",
+      "level": 3,
+      "what": "Verification confirms, with objective evidence, that the system meets its specified requirements. Validation confirms, with objective evidence, that it fulfils the requirements for its intended use in its intended environment.",
+      "when": "Keep them apart in any assurance or TEVV plan: requirement tests and offline evals verify, while trials with real users in realistic conditions validate.",
+      "cost": "Validation is slower and dearer: it needs real users, realistic settings and domain experts. Passing every verification test proves nothing about fitness for use if the requirements were wrong.",
+      "scenario": "Every requirement in the specification has a passing test, yet analysts in a pilot say the tool does not help them decide anything. Which kind of evidence was missing from the plan?",
+      "example": "NIST's AI RMF takes its definition of validation from ISO 9000 and says that, ideally, the people doing verification and validation are distinct from those doing test and evaluation.",
+      "ru": "Верификация отвечает на вопрос «правильно ли построили»: выполнены ли заданные требования. Валидация – «то ли построили»: годится ли система для своего назначения в реальных условиях. Обе опираются на объективные свидетельства. В плане TEVV их разделяют: тесты требований и офлайн-оценки верифицируют, испытания с настоящими пользователями в реалистичной обстановке валидируют. Подвох: можно пройти всю верификацию и провалить валидацию, если ошибочны сами требования.",
+      "related": [
+        "evals.automation-bias",
+        "evals.acceptance-thresholds",
+        "au-rules.rule-to-artefact"
+      ],
+      "refs": [
+        {
+          "title": "NIST (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0), NIST AI 100-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "NIST CSRC Glossary. Verification",
+          "url": "https://csrc.nist.gov/glossary/term/verification",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "NIST CSRC Glossary. Validation",
+          "url": "https://csrc.nist.gov/glossary/term/validation",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.automation-bias",
+      "module": "evals",
+      "term": "Automation bias in human trials",
+      "termRu": "Автоматизационная предвзятость",
+      "level": 3,
+      "what": "People's tendency to over-rely on automated advice: following wrong suggestions, called errors of commission, and missing problems the system did not flag, called errors of omission.",
+      "when": "Test for it in user trials of any decision-support tool where a person stays accountable: measure how often users follow wrong advice, not only how accurate the tool is.",
+      "cost": "Trials need real users, seeded wrong advice and human-subject protections, and they take time. The effect grows with workload and time pressure, so calm lab sessions may understate it.",
+      "scenario": "Analysts using a new assistant finish reports faster, and accuracy looks fine overall. You suspect they now accept its wrong summaries without checking. How do you test that before a wider rollout?",
+      "example": "A systematic review found that when decision support gave wrong advice, clinicians were about 26 per cent more likely to make a wrong decision than controls. Training and accountability reduced the effect.",
+      "ru": "Склонность людей слишком полагаться на автоматический совет: принимать неверные подсказки (ошибки действия) и пропускать то, о чём система не предупредила (ошибки бездействия). Поэтому инструмент поддержки решений проверяют вместе с человеком: подмешивают заведомо неверные ответы и меряют, как часто их принимают. Эффект сильнее при высокой нагрузке и нехватке времени. Помогают обучение, личная ответственность, объяснение хода рассуждения и показ уверенности системы по каждому совету.",
+      "related": [
+        "evals.verification-vs-validation",
+        "sysdesign.human-in-the-loop-placement",
+        "sysdesign.model-must-not-decide"
+      ],
+      "refs": [
+        {
+          "title": "Goddard, Roudsari, Wyatt (2012). Automation bias: a systematic review of frequency, effect mediators, and mitigators",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3240751/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "NIST (2024). Artificial Intelligence Risk Management Framework: Generative Artificial Intelligence Profile, NIST AI 600-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "NIST (2023). Artificial Intelligence Risk Management Framework (AI RMF 1.0), NIST AI 100-1",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.100-1.pdf",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    },
+    {
+      "id": "evals.eval-tooling",
+      "module": "evals",
+      "term": "Evaluation tooling",
+      "termRu": "Инструменты оценки",
+      "level": 1,
+      "what": "Libraries and platforms that run eval suites and compute common metrics – RAGAS, DeepEval, promptfoo, Inspect and the tracing platforms – with judge-based metrics, test runners and CI hooks.",
+      "when": "Use them to avoid rebuilding runners, metric code and reports, and to start with standard RAG and agent metrics while your own checks mature.",
+      "cost": "They do not supply your golden set, your thresholds or your human labels, and their judge metrics still need calibration. Tools change fast, so pin versions and keep the data portable.",
+      "scenario": "A teammate installed a package yesterday and wants to show leadership its default faithfulness score next week as proof of quality. What do you check before agreeing?",
+      "example": "As of November 2026, DeepEval runs metrics as pytest-style tests with a default threshold of 0.5. OpenAI announced in June 2026 that its hosted Evals platform would shut down on 30 November 2026.",
+      "ru": "Библиотеки и платформы, которые запускают наборы оценки и считают типовые метрики: RAGAS, DeepEval, promptfoo, Inspect, платформы трассировки. Экономят время на запуск, код метрик и отчёты. Подвох: они не дают главного – вашего эталонного набора, порогов и человеческой разметки, а метрики на судьях всё равно надо сверять с людьми. Инструменты быстро меняются и закрываются, поэтому версии фиксируют, а данные хранят в переносимом виде.",
+      "related": [
+        "evals.golden-set",
+        "evals.judge-calibration",
+        "evals.ci-gate"
+      ],
+      "refs": [
+        {
+          "title": "Ragas documentation. Faithfulness",
+          "url": "https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/faithfulness/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "DeepEval documentation. Introduction to LLM Evaluation Metrics",
+          "url": "https://deepeval.com/docs/metrics-introduction",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Promptfoo documentation. CI/CD Integration for LLM Eval and Security",
+          "url": "https://www.promptfoo.dev/docs/integrations/ci-cd/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Inspect documentation (UK AI Security Institute). Inspect",
+          "url": "https://inspect.aisi.org.uk/",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI API Docs. Evaluation best practices",
+          "url": "https://developers.openai.com/api/docs/guides/evaluation-best-practices",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "OpenAI API Docs. Deprecations",
+          "url": "https://developers.openai.com/api/docs/deprecations",
+          "accessed": "2026-11-29"
+        },
+        {
+          "title": "Langfuse documentation. LLM-as-a-Judge",
+          "url": "https://langfuse.com/docs/evaluation/evaluation-methods/llm-as-a-judge",
+          "accessed": "2026-11-29"
+        }
+      ],
+      "status": "verified",
+      "verified": {
+        "date": "2026-11-29",
+        "by": "verifier"
+      }
+    }
+  ]
+}

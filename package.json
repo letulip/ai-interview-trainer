@@ -1,0 +1,42 @@
+{
+  "name": "ai-interview-trainer",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Тренажёр к интервью AI-инженера: карта тем, карточки с интервальным повторением и ответы вслух под таймер с записью. Офлайн-PWA, прогресс только в браузере.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5190 --strictPort",
+    "build": "vue-tsc -b && vite build",
+    "build:pages": "vue-tsc -b && VITE_BASE=${VITE_BASE:-/ai-interview-trainer/} vite build",
+    "preview": "VITE_BASE=${VITE_BASE:-/ai-interview-trainer/} vite preview --port 5191 --strictPort",
+    "typecheck": "vue-tsc -b",
+    "test": "npm run test:unit && npm run test:content",
+    "test:unit": "vitest run",
+    "test:content": "node --test \"scripts/*.test.mjs\"",
+    "e2e": "playwright test",
+    "check": "npm run typecheck && npm test && npm run validate && npm run e2e",
+    "validate": "node scripts/validate-content.mjs",
+    "render": "node scripts/render-md.mjs",
+    "icons": "node scripts/make-icons.mjs",
+    "screens": "SCREENS_DIR=${SCREENS_DIR:-.work/stage2/screens} playwright test e2e/screens.spec.ts"
+  },
+  "dependencies": {
+    "fflate": "0.8.3",
+    "vue": "3.5.40"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.62.1",
+    "@types/node": "24.19.2",
+    "@vitejs/plugin-vue": "6.0.8",
+    "@vue/test-utils": "2.4.11",
+    "@vue/tsconfig": "0.8.1",
+    "happy-dom": "20.11.1",
+    "typescript": "5.9.3",
+    "vite": "7.3.6",
+    "vitest": "3.2.7",
+    "vue-tsc": "3.3.7"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true
+  }
+}

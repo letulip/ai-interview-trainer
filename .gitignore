@@ -1,0 +1,25 @@
+node_modules
+dist
+coverage
+test-results
+playwright-report
+*.local
+.DS_Store
+
+# Личные данные в репозиторий не попадают никогда.
+# Личный слой живёт в ~/Projects/Claude/Self/тренажёр/, записи ответов и разборы – в attempts/.
+attempts/
+personal/
+*.personal.json
+.e2e-results/
+.e2e-pages/
+
+# Окружение Python для расшифровки речи.
+pipeline/.venv/
+__pycache__/
+
+# Рабочие отчёты агентов: черновики, в репозиторий не идут.
+.work/
+
+# Локальные настройки Claude Code (просмотр в браузере).
+.claude/

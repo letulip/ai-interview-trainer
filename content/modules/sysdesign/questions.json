@@ -1,0 +1,79 @@
+{
+  "module": "sysdesign",
+  "questions": [
+    {
+      "id": "au55.q15",
+      "module": "sysdesign",
+      "source": {
+        "id": "au55",
+        "ref": "Q15"
+      },
+      "evidence": "reported",
+      "kind": "case",
+      "minutes": 35,
+      "question": "Present an ML system design case study at principal level. The panel cares about how you would manage delivery as much as about the architecture.",
+      "questionRu": "Представь разбор дизайна ML-системы на уровне principal. Комиссии так же важно, как ты управляешь поставкой, как и сама архитектура.",
+      "employerType": "product",
+      "employer": "MYOB",
+      "role": "Principal ML Engineer",
+      "year": 2026,
+      "hub": "melbourne",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q26",
+      "module": "sysdesign",
+      "source": {
+        "id": "au55",
+        "ref": "Q26"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 35,
+      "question": "Design AI decision support for a mine control room that improves fleet flow and planning. Where does an LLM add value, and where must it never make the decision?",
+      "questionRu": "Спроектируй ИИ-поддержку решений для диспетчерской рудника: движение техники и планирование. Где LLM полезна, а где она не должна принимать решение?",
+      "employerType": "enterprise",
+      "employer": "Fortescue",
+      "role": "Senior Data Scientist, Mine Control AI",
+      "year": 2026,
+      "hub": "perth",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q31",
+      "module": "sysdesign",
+      "source": {
+        "id": "au55",
+        "ref": "Q31"
+      },
+      "evidence": "practice",
+      "kind": "design",
+      "minutes": 20,
+      "question": "Design an assistant that supports maintenance crews at a remote site where the network link drops out regularly. What runs locally, what waits for the link, and how do you keep answers safe when local data is out of date?",
+      "questionRu": "Спроектируй помощника для ремонтных бригад на удалённой площадке, где связь регулярно пропадает. Что работает локально, что ждёт связи и как сохранить безопасность ответов, когда локальные данные устарели?",
+      "employerType": "enterprise",
+      "employer": "Practice question",
+      "hub": "perth",
+      "reconstructed": true,
+      "noteRu": "Формулировка восстановлена по названию карточки в оглавлении превью гайда («Maintenance support when the link drops»): текста вопроса в открытом доступе нет, у автора он может быть другим. В оглавлении карточка помечена как практика: вопрос написан авторами гайда.",
+      "status": "stub"
+    },
+    {
+      "id": "au55.q55",
+      "module": "sysdesign",
+      "source": {
+        "id": "au55",
+        "ref": "Q55"
+      },
+      "evidence": "posting",
+      "kind": "design",
+      "minutes": 35,
+      "question": "Design an AI assistant for staff at a large Australian bank that answers policy questions and drafts replies to customers. Cover multi-tenancy across business units, data residency, privacy, and APRA's expectations on operational risk.",
+      "questionRu": "Спроектируй ИИ-ассистента для сотрудников крупного австралийского банка: он отвечает на вопросы по внутренним политикам и готовит черновики ответов клиентам. Раскрой изоляцию бизнес-подразделений, размещение данных, приватность и ожидания APRA по операционному риску.",
+      "employerType": "enterprise",
+      "employer": "Core question (banks)",
+      "hub": "core",
+      "status": "stub"
+    }
+  ]
+}
